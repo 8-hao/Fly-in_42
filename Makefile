@@ -1,0 +1,9 @@
+PYTHON = python3
+MAIN = src/main.py
+
+run:
+	@$(PYTHON) $(MAIN)
+
+clean:
+	rm -rf  __pycache__
+	rm -rf .mypy_cache
