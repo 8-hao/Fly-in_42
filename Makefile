@@ -3,7 +3,7 @@ MAIN = src/main.py
 FILE = maps/easy/test.txt
 
 run:
-	@$(PYTHON) $(MAIN)
+	@$(PYTHON) $(MAIN) $(FILE)
 
 clean:
 	rm -rf  __pycache__
