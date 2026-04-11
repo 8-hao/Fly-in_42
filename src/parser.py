@@ -1,9 +1,19 @@
-from exceptions import FileError
+from exceptions import FileError, KeywordError, IntegerError, DuplicateValueError
 
 class Map_parser():
     def __init__(self, file_path):
         self.file_path = file_path
         self.lines_counter = 0
+        self.fixed_keywords = {
+            "nb_drones": self.check_drone_count,
+            "start_hub": self.chech_hubs,
+            "end_hub": self.chech_hubs,
+            "hub": self.chech_hubs,
+            "connection": self.extract_data
+        }
+        self.data = {
+            "nb_drones": -1
+        }
         self.extract_data()
 
     def extract_data(self):
@@ -13,12 +23,36 @@ class Map_parser():
                 while line:
                     self.lines_counter += 1
                     if line.strip().startswith("#") is False and line.strip() != "":
-                        self.helper(line)
+                        self.helper(line.strip())
                     line = file.readline()
         except FileNotFoundError:
-            raise FileError("File not found")
+            raise FileError(self.lines_counter, "File not found")
         except PermissionError:
-            raise FileError("You don't have permission to access this file")
+            raise FileError(self.lines_counter, "You don't have permission to access this file")
 
     def helper(self, line):
-        print(self.lines_counter, ": ",line)
+        splited_line = [s.strip() for s in line.split(":")]
+        if len(splited_line) != 2:
+            raise KeywordError(self.lines_counter, "Invalid line format. Expected: <keyword>: <data>")
+        if splited_line[0].lower() not in self.fixed_keywords.keys():
+            raise KeywordError(self.lines_counter, f"{splited_line[0]} is not a valid keyword!")
+        splited_line[0]=splited_line[0].lower()
+        self.fixed_keywords[splited_line[0]](splited_line[1])
+    
+    def check_drone_count(self, drone_count: int):
+        try:
+            if self.data["nb_drones"] != -1:
+                raise DuplicateValueError(self.lines_counter, "Drone count has already been set")
+            drone_count = int(drone_count)
+            if drone_count <= 0:
+                raise IntegerError(self.lines_counter, f"Drone count must be a positive integer")
+            self.data["nb_drones"] = drone_count
+        except ValueError:
+            raise IntegerError(self.lines_counter, f"Invalid drone count '{drone_count}'")
+        except (IntegerError, DuplicateValueError) as e:
+            raise e
+            
+    def chech_hubs(self, line):    
+        print(line)
+        
+    

@@ -8,7 +8,7 @@ def main():
     if len(sys.argv) > 2:
         raise ArgumentsError("Too many arguments! Please enter one file name.")
     parser = Map_parser(sys.argv[1])
-
+    
 
 if __name__ == "__main__":
     try:
