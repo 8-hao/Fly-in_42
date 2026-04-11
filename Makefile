@@ -1,9 +1,9 @@
 PYTHON = python3
 MAIN = src/main.py
-FILE = maps/easy/test.txt
+FILE = maps/easy/text.txt
 
 run:
-	@$(PYTHON) $(MAIN) $(FILE) $(FILE)
+	@$(PYTHON) $(MAIN) $(FILE)
 
 clean:
 	rm -rf  src/__pycache__

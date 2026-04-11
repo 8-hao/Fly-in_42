@@ -1,4 +1,4 @@
 classes i need to create:
-- Zone
+- Zone(id of the zone , type)
 - Connections
 - 
