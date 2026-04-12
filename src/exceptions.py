@@ -36,3 +36,8 @@ class InvalidFormatError(FlyinErrors):
     def __init__(self, line, message):
         message = f"❌ Invalid Format Error on line {line}: " + message
         super().__init__(message)
+
+class InvalidValueError(FlyinErrors):
+    def __init__(self, line, message):
+        message = f"❌ Invalid value Error on line {line}: " + message
+        super().__init__(message)    

@@ -1,4 +1,4 @@
-from exceptions import FileError, KeywordError, IntegerError, DuplicateValueError, OrderError, InvalidFormatError
+from exceptions import FileError, KeywordError, IntegerError, DuplicateValueError, OrderError, InvalidFormatError, InvalidValueError
 from functools import partial
 class Map_parser():
     def __init__(self, file_path):
@@ -11,6 +11,8 @@ class Map_parser():
             "hub": partial(self.validate_hubs, hub_type="hub"),
             "connection": self.extract_data
         }
+        self.zone_names = []
+        self.coordinates = []
         self.data = {
             "nb_drones": -1,
             "hubs": []
@@ -54,18 +56,57 @@ class Map_parser():
             raise e
             
     def validate_hubs(self, hub_type: str, data: str):
+        invalidFormat = InvalidFormatError(self.lines_counter, "Expected format: 'hub: <name> <x> <y> [metadata]'")
+        is_not_hub = False if hub_type == "hub" else True
         if self.data["nb_drones"] == -1:
             raise OrderError(self.lines_counter)
-        if hub_type != "hub":
+        if is_not_hub:
             if hub_type in self.data.keys():
                 raise DuplicateValueError(self.lines_counter, f"{hub_type} has already been set")
         data = data.split('[')
         if len(data) != 2 or ']' not in data[1]:
-            raise InvalidFormatError(self.lines_counter, "Expected format: 'hub: <name> <x> <y> [metadata]'")          
-        mandatory_data = data[0]
+            raise invalidFormat          
+        mandatory_data = data[0].strip().split()
+        if len(mandatory_data) != 3:
+            raise invalidFormat
         optional_data = ''
         if len(data) == 2:
-            optional_data = data[1]
-        print(mandatory_data)
+            if ']' not in data[1]:
+                raise invalidFormat
+            optional_data = data[1].strip().replace(']', '')
+        hub = self.validate_mandatory_data(mandatory_data)
+        hub["hub_type"] = hub_type
+        hub = self.validate_optional_data(hub, optional_data)
+    
+    def validate_mandatory_data(self, mandatory_data) :
+        dashes_spaces = ['—', '–', '-']
+        name, x, y = mandatory_data
+        if len(name) != len([c for c in name if c not in dashes_spaces]):
+            raise InvalidValueError(self.lines_counter, "Zone names may only contain letters and numbers (no spaces or dashes).")
+        if name.lower() in self.zone_names:
+            raise InvalidValueError(self.lines_counter, f"Zone must have a unique name. '{name}' already exists.")
+        try:
+            x = int(x)
+        except ValueError:
+            raise IntegerError(self.lines_counter, f"X value must be a valid integer, found '{x}'")
+        try:
+            y = int(y)
+        except ValueError:
+            raise IntegerError(self.lines_counter, f"Y value must be a valid integer, found '{y}'")
+        if [x,y] in self.coordinates:
+            raise DuplicateValueError(self.lines_counter, f"Coordinates X={x}, Y={y} are already in use")
+        hub = {
+            "name": name,
+            "x": x,
+            "y": y,
+        }
+        self.zone_names.append(name.lower())
+        self.coordinates.append([x,y])
+        return hub
+
+    def validate_optional_data(self, hub_infos, optional_data):
+        zone_types = ["normal", "blocked", "restricted", "priority"]
+        hub_infos["zone"] = "normal"
+        hub_infos["color"] = "none"
+        hub_infos["max_drones"] = 1
         print(optional_data)
-        self.data[hub_type] = "hillow"
