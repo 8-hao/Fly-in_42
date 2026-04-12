@@ -1,4 +1,4 @@
-from exceptions import FileError, KeywordError, IntegerError, DuplicateValueError, OrderError, InvalidFormatError, InvalidValueError
+from exceptions import FileError, KeywordError, DuplicateValueError, OrderError, InvalidFormatError, InvalidValueError
 from functools import partial
 class Map_parser():
     def __init__(self, file_path):
@@ -48,11 +48,11 @@ class Map_parser():
                 raise DuplicateValueError(self.lines_counter, "Drone count has already been set")
             drone_count = int(data)
             if drone_count <= 0:
-                raise IntegerError(self.lines_counter, f"Drone count must be a positive integer")
+                raise InvalidValueError(self.lines_counter, f"Drone count must be a positive integer")
             self.data["nb_drones"] = drone_count
         except ValueError:
-            raise IntegerError(self.lines_counter, f"Invalid drone count '{drone_count}'")
-        except (IntegerError, DuplicateValueError) as e:
+            raise InvalidValueError(self.lines_counter, f"Invalid drone count '{drone_count}'")
+        except (InvalidValueError, DuplicateValueError) as e:
             raise e
             
     def validate_hubs(self, hub_type: str, data: str):
@@ -88,11 +88,11 @@ class Map_parser():
         try:
             x = int(x)
         except ValueError:
-            raise IntegerError(self.lines_counter, f"X value must be a valid integer, found '{x}'")
+            raise InvalidValueError(self.lines_counter, f"X value must be a valid integer, found '{x}'")
         try:
             y = int(y)
         except ValueError:
-            raise IntegerError(self.lines_counter, f"Y value must be a valid integer, found '{y}'")
+            raise InvalidValueError(self.lines_counter, f"Y value must be a valid integer, found '{y}'")
         if [x,y] in self.coordinates:
             raise DuplicateValueError(self.lines_counter, f"Coordinates X={x}, Y={y} are already in use")
         hub = {
@@ -106,7 +106,22 @@ class Map_parser():
 
     def validate_optional_data(self, hub_infos, optional_data):
         zone_types = ["normal", "blocked", "restricted", "priority"]
+        meta_data_keywords = ["zone", "color", "max_drones"]
         hub_infos["zone"] = "normal"
         hub_infos["color"] = "none"
         hub_infos["max_drones"] = 1
-        print(optional_data)
+        if optional_data != '':
+            optional_data = [d for data in optional_data.split()
+                               for d in data.split('=') if d!= '']
+            if len(optional_data) % 2 != 0 or len(optional_data) > 6:
+                raise InvalidFormatError(self.lines_counter, "Metadata blocks must follow this format (e.g., [zone=normal color=lilac])")
+            for keyword in optional_data[::2]:
+                if keyword.lower() not in meta_data_keywords:
+                    raise KeywordError(self.lines_counter, f"'{keyword}' not a valid keyword . make sure to use the following {meta_data_keywords}")
+                keyword_index = -1
+                if keyword.lower() == "color":
+                    keyword_index = optional_data.index(keyword) + 1
+                    print(keyword_index)
+
+            
+            print(optional_data)

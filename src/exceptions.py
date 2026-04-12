@@ -17,11 +17,6 @@ class KeywordError(FlyinErrors):
         message = f"❌ Keyword Error on line {line}: " + message
         super().__init__(message)
 
-class IntegerError(FlyinErrors):
-    def __init__(self, line, message):
-        message = f"❌ Value Error on line {line}: " + message
-        super().__init__(message)
-
 class DuplicateValueError(FlyinErrors):
     def __init__(self, line, message):
         message = f"❌ Duplicate Value Error on line {line}: " + message
