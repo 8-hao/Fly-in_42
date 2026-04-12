@@ -77,6 +77,7 @@ class Map_parser():
         hub = self.validate_mandatory_data(mandatory_data)
         hub["hub_type"] = hub_type
         hub = self.validate_optional_data(hub, optional_data)
+        print(hub)
     
     def validate_mandatory_data(self, mandatory_data) :
         dashes_spaces = ['—', '–', '-']
@@ -105,6 +106,7 @@ class Map_parser():
         return hub
 
     def validate_optional_data(self, hub_infos, optional_data):
+        dashes_spaces = ['—', '–', '-']
         zone_types = ["normal", "blocked", "restricted", "priority"]
         meta_data_keywords = ["zone", "color", "max_drones"]
         hub_infos["zone"] = "normal"
@@ -121,7 +123,23 @@ class Map_parser():
                 keyword_index = -1
                 if keyword.lower() == "color":
                     keyword_index = optional_data.index(keyword) + 1
-                    print(keyword_index)
-
-            
-            print(optional_data)
+                    color = optional_data[keyword_index]
+                    if len(color) != len([c for c in color if c not in dashes_spaces]):
+                        raise InvalidValueError(self.lines_counter, f"Colors should be one single word. '{color}' is not a sigle word")
+                    hub_infos["color"] = color
+                if keyword.lower() == "max_drones":
+                    keyword_index = optional_data.index(keyword) + 1
+                    try:
+                        max_drones = int(optional_data[keyword_index])
+                        if max_drones <= 0:
+                            raise ValueError
+                        hub_infos["max_drones"] = max_drones
+                    except ValueError:
+                        raise InvalidValueError(self.lines_counter, f"Capacity value must be positive integers. '{optional_data[keyword_index]}'")
+                if keyword.lower() == "zone":
+                    keyword_index = optional_data.index(keyword) + 1
+                    type = optional_data[keyword_index].lower() 
+                    if type not in zone_types:
+                        raise InvalidValueError(self.lines_counter, f"'{optional_data[keyword_index]}' is not a valid zone type . make sure to use the following {zone_types}")
+                    hub_infos["zone"] = type 
+        return hub_infos
