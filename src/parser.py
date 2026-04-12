@@ -1,4 +1,4 @@
-from exceptions import FileError, KeywordError, IntegerError, DuplicateValueError, OrderError
+from exceptions import FileError, KeywordError, IntegerError, DuplicateValueError, OrderError, InvalidFormatError
 from functools import partial
 class Map_parser():
     def __init__(self, file_path):
@@ -27,14 +27,14 @@ class Map_parser():
                         self.helper(line.strip())
                     line = file.readline()
         except FileNotFoundError:
-            raise FileError(self.lines_counter, "File not found")
+            raise FileError("File not found")
         except PermissionError:
-            raise FileError(self.lines_counter, "You don't have permission to access this file")
+            raise FileError("You don't have permission to access this file")
 
     def helper(self, line):
         splited_line = [s.strip() for s in line.split(":")]
         if len(splited_line) != 2:
-            raise KeywordError(self.lines_counter, "Invalid line format. Expected: <keyword>: <data>")
+            raise InvalidFormatError(self.lines_counter, "Invalid line format. Expected: <keyword>: <data>")
         if splited_line[0].lower() not in self.fixed_keywords.keys():
             raise KeywordError(self.lines_counter, f"{splited_line[0]} is not a valid keyword!")
         splited_line[0]=splited_line[0].lower()
@@ -59,7 +59,13 @@ class Map_parser():
         if hub_type != "hub":
             if hub_type in self.data.keys():
                 raise DuplicateValueError(self.lines_counter, f"{hub_type} has already been set")
-        data = data.split('[')            
+        data = data.split('[')
+        if len(data) != 2 or ']' not in data[1]:
+            raise InvalidFormatError(self.lines_counter, "Expected format: 'hub: <name> <x> <y> [metadata]'")          
         mandatory_data = data[0]
-        print(data)
+        optional_data = ''
+        if len(data) == 2:
+            optional_data = data[1]
+        print(mandatory_data)
+        print(optional_data)
         self.data[hub_type] = "hillow"
