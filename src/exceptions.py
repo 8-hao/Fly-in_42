@@ -35,4 +35,9 @@ class InvalidFormatError(FlyinErrors):
 class InvalidValueError(FlyinErrors):
     def __init__(self, line, message):
         message = f"❌ Invalid value Error on line {line}: " + message
-        super().__init__(message)    
+        super().__init__(message)
+
+class DuplicateConnection(FlyinErrors):
+    def __init__(self, line, message):
+        message = f"❌ Duplicate connection detected on line {line}: {message}"
+        super().__init__(message)

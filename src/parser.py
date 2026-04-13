@@ -1,5 +1,6 @@
-from exceptions import FileError, KeywordError, DuplicateValueError, OrderError, InvalidFormatError, InvalidValueError
+from exceptions import FileError, KeywordError, DuplicateValueError, OrderError, InvalidFormatError, InvalidValueError, DuplicateConnection
 from functools import partial
+
 class Map_parser():
     def __init__(self, file_path):
         self.file_path = file_path
@@ -9,15 +10,15 @@ class Map_parser():
             "start_hub": partial(self.validate_hubs, hub_type="start_hub"),
             "end_hub": partial(self.validate_hubs, hub_type="end_hub"),
             "hub": partial(self.validate_hubs, hub_type="hub"),
-            "connection": self.extract_data
+            "connection": self.validate_connections
         }
         self.zone_names = []
         self.coordinates = []
         self.data = {
             "nb_drones": -1,
-            "hubs": []
+            "hubs": [],
+            "connections":[]
         }
-        self.extract_data()
 
     def extract_data(self):
         try:
@@ -28,6 +29,7 @@ class Map_parser():
                     if line.strip().startswith("#") is False and line.strip() != "":
                         self.helper(line.strip())
                     line = file.readline()
+            print(self.data["connections"])
         except FileNotFoundError:
             raise FileError("File not found")
         except PermissionError:
@@ -38,7 +40,7 @@ class Map_parser():
         if len(splited_line) != 2:
             raise InvalidFormatError(self.lines_counter, "Invalid line format. Expected: <keyword>: <data>")
         if splited_line[0].lower() not in self.fixed_keywords.keys():
-            raise KeywordError(self.lines_counter, f"{splited_line[0]} is not a valid keyword!")
+            raise KeywordError(self.lines_counter, f"'{splited_line[0]}' is not a valid keyword!")
         splited_line[0]=splited_line[0].lower()
         self.fixed_keywords[splited_line[0]](data=splited_line[1])
     
@@ -78,7 +80,7 @@ class Map_parser():
         hub["hub_type"] = hub_type
         hub = self.validate_optional_data(hub, optional_data)
         self.data["hubs"].append(hub)
-        print(self.data["hubs"])    
+    
     def validate_mandatory_data(self, mandatory_data) :
         dashes_spaces = ['—', '–', '-']
         name, x, y = mandatory_data
@@ -135,7 +137,7 @@ class Map_parser():
                             raise ValueError
                         hub_infos["max_drones"] = max_drones
                     except ValueError:
-                        raise InvalidValueError(self.lines_counter, f"Capacity value must be positive integers. '{optional_data[keyword_index]}'")
+                        raise InvalidValueError(self.lines_counter, f"Capacity value must be positive integers. Found: '{optional_data[keyword_index]}'")
                 if keyword.lower() == "zone":
                     keyword_index = optional_data.index(keyword) + 1
                     type = optional_data[keyword_index].lower() 
@@ -143,3 +145,52 @@ class Map_parser():
                         raise InvalidValueError(self.lines_counter, f"'{optional_data[keyword_index]}' is not a valid zone type . make sure to use the following {zone_types}")
                     hub_infos["zone"] = type 
         return hub_infos
+    
+    def validate_connections(self, data):
+        invalidFormat = InvalidFormatError(self.lines_counter, "Expected format: 'connection: hub_name1-hub_name2 [max_link_capacity=<number>]'")
+        connection = {
+            "zone1": '',
+            "zone2": '',
+            "max_link_capacity": 1
+        }
+        if self.data["nb_drones"] == -1:
+            raise OrderError(self.lines_counter)
+        data = data.split('[')
+        if len(data) > 2:
+            raise invalidFormat
+        mandatory_data = [d.strip() for d in data[0].strip().split('-')]
+        if len(mandatory_data) != 2:
+            raise invalidFormat
+        for zone in mandatory_data:
+            if zone.lower() not in self.zone_names:
+                raise InvalidValueError(self.lines_counter, f"'{zone}' zone is not defined")
+        zone1, zone2 = mandatory_data
+        is_found = sum(1 for d in self.data["connections"] if (d["zone1"].lower() == zone1.lower() and d["zone2"].lower() == zone2.lower()) or (d["zone1"].lower() == zone2.lower() and d["zone2"].lower() == zone1.lower()))
+        if is_found !=0:
+            raise DuplicateConnection(self.lines_counter, f"'{zone1}-{zone2}' already exists")
+        connection["zone1"] = zone1
+        connection["zone2"] = zone2
+        optional_data = ''
+        if len(data) == 2:
+            if ']' not in data[1]:
+                raise invalidFormat
+            optional_data = data[1].strip().replace(']', '')
+        if optional_data != '':
+            optional_data = [d for data in optional_data.split()
+                               for d in data.split('=') if d!= '']
+            if len(optional_data) !=2:
+                raise InvalidFormatError(self.lines_counter, "metadata should be at this format [max_link_capacity=<number>]")
+            if optional_data[0].lower() != "max_link_capacity":
+                raise KeywordError(self.lines_counter, f"'{optional_data[0]}' is not a valid keyword. use only max_link_capacity")
+            try:
+                link_capacity = int(optional_data[1])
+                if link_capacity <= 0:
+                    raise ValueError
+                connection["max_link_capacity"] = link_capacity
+            except ValueError:
+                raise InvalidValueError(self.lines_counter, f"Capacity value must be positive integers. Found: '{optional_data[1]}'")
+        self.data["connections"].append(connection)
+    
+    def parse_map(self):
+        self.extract_data()
+        
