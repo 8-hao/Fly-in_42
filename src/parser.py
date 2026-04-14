@@ -1,5 +1,8 @@
 from exceptions import FileError, KeywordError, DuplicateValueError, OrderError, InvalidFormatError, InvalidValueError, DuplicateConnection
 from functools import partial
+from models.zone import Zone
+from models.parsed_map import ParsedMap
+from models.connection import Connection
 
 class Map_parser():
     def __init__(self, file_path):
@@ -29,7 +32,6 @@ class Map_parser():
                     if line.strip().startswith("#") is False and line.strip() != "":
                         self.helper(line.strip())
                     line = file.readline()
-            print(self.data["connections"])
         except FileNotFoundError:
             raise FileError("File not found")
         except PermissionError:
@@ -111,7 +113,7 @@ class Map_parser():
         dashes_spaces = ['—', '–', '-']
         zone_types = ["normal", "blocked", "restricted", "priority"]
         meta_data_keywords = ["zone", "color", "max_drones"]
-        hub_infos["zone"] = "normal"
+        hub_infos["zone_type"] = "normal"
         hub_infos["color"] = "none"
         hub_infos["max_drones"] = 1
         if optional_data != '':
@@ -143,7 +145,7 @@ class Map_parser():
                     type = optional_data[keyword_index].lower() 
                     if type not in zone_types:
                         raise InvalidValueError(self.lines_counter, f"'{optional_data[keyword_index]}' is not a valid zone type . make sure to use the following {zone_types}")
-                    hub_infos["zone"] = type 
+                    hub_infos["zone_type"] = type 
         return hub_infos
     
     def validate_connections(self, data):
@@ -193,4 +195,19 @@ class Map_parser():
     
     def parse_map(self):
         self.extract_data()
-        
+        parsed_map = ParsedMap(self.data["nb_drones"])
+        for hub in self.data["hubs"]:
+            zone = Zone(hub["name"],
+                        hub["x"],
+                        hub["y"],
+                        hub["color"],
+                        hub["zone_type"],
+                        hub["max_drones"],
+                        hub["hub_type"])
+            parsed_map.add_zones(zone)
+        for connection in self.data["connections"]:
+            link = Connection(connection["zone1"],
+                              connection["zone2"],
+                              connection["max_link_capacity"])
+            parsed_map.add_connection(link)
+        return parsed_map

@@ -7,5 +7,6 @@ run:
 
 clean:
 	rm -rf  src/__pycache__
+	rm -rf  src/models/__pycache__
 	rm -rf .mypy_cache
 	rm -rf __pycache__

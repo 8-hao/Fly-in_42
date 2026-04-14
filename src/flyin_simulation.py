@@ -7,4 +7,4 @@ class FlyinSimulation:
     def run(self):
         parser = Map_parser(self.file_path)
         parsed_map = parser.parse_map()
-
+        
