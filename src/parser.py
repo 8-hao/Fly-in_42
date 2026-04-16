@@ -76,15 +76,16 @@ class Map_parser():
                 if ']' not in data[1]:
                     raise invalidFormat
                 optional_data = data[1].strip().replace(']', '')
-        if optional_data != '':
-            mandatory_data = data[0].strip().split()
-        else:
+        if isinstance(data,str):
             mandatory_data = data.strip().split()
+        else:
+            mandatory_data = data[0].strip().split()
         if len(mandatory_data) != 3:
             raise invalidFormat
         hub = self.validate_mandatory_data(mandatory_data)
         hub["hub_type"] = hub_type
         hub = self.validate_optional_data(hub, optional_data)
+        print(hub)
         self.data["hubs"].append(hub)
     
     def validate_mandatory_data(self, mandatory_data) :

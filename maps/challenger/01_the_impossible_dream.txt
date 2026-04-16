@@ -40,7 +40,7 @@ hub: micro_gate2 7 0 [color=orange max_drones=1]
 hub: micro_gate3 8 0 [color=orange max_drones=1]
 
 # Overflow areas with terrible costs
-hub: overflow_hell1 6 1 [zone=restricted color=maroon max_drones=2]
+hub: overflow_hell1 6 1 [zone=restricted color=maroon max_drones      =       2]
 hub: overflow_hell2 7 1 [zone=restricted color=maroon max_drones=2]
 hub: overflow_hell3 8 1 [zone=restricted color=maroon max_drones=2]
 hub: overflow_hell4 6 -1 [zone=restricted color=maroon max_drones=2]
