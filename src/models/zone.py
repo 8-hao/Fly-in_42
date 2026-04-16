@@ -8,4 +8,5 @@ class Zone:
         self.zone_type = zone_type
         self.max_drones = max_drones
         self.hub_type = hub_type
+        self.connected_zone = []
         

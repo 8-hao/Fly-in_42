@@ -62,22 +62,26 @@ class Map_parser():
     def validate_hubs(self, hub_type: str, data: str):
         invalidFormat = InvalidFormatError(self.lines_counter, "Expected format: 'hub: <name> <x> <y> [metadata]'")
         is_not_hub = False if hub_type == "hub" else True
+        optional_data = ''
         if self.data["nb_drones"] == -1:
             raise OrderError(self.lines_counter)
         if is_not_hub:
             if hub_type in self.data.keys():
                 raise DuplicateValueError(self.lines_counter, f"{hub_type} has already been set")
-        data = data.split('[')
-        if len(data) != 2 or ']' not in data[1]:
-            raise invalidFormat          
-        mandatory_data = data[0].strip().split()
+        if '[' in data:
+            data = data.split('[')
+            if len(data) > 2 or ']' not in data[1]:
+                raise invalidFormat
+            if len(data) == 2:
+                if ']' not in data[1]:
+                    raise invalidFormat
+                optional_data = data[1].strip().replace(']', '')
+        if optional_data != '':
+            mandatory_data = data[0].strip().split()
+        else:
+            mandatory_data = data.strip().split()
         if len(mandatory_data) != 3:
             raise invalidFormat
-        optional_data = ''
-        if len(data) == 2:
-            if ']' not in data[1]:
-                raise invalidFormat
-            optional_data = data[1].strip().replace(']', '')
         hub = self.validate_mandatory_data(mandatory_data)
         hub["hub_type"] = hub_type
         hub = self.validate_optional_data(hub, optional_data)
@@ -110,12 +114,14 @@ class Map_parser():
         return hub
 
     def validate_optional_data(self, hub_infos, optional_data):
-        dashes_spaces = ['—', '–', '-']
-        zone_types = ["normal", "blocked", "restricted", "priority"]
-        meta_data_keywords = ["zone", "color", "max_drones"]
         hub_infos["zone_type"] = "normal"
         hub_infos["color"] = "none"
         hub_infos["max_drones"] = 1
+        if optional_data == '':
+            return hub_infos
+        dashes_spaces = ['—', '–', '-']
+        zone_types = ["normal", "blocked", "restricted", "priority"]
+        meta_data_keywords = ["zone", "color", "max_drones"]
         if optional_data != '':
             optional_data = [d for data in optional_data.split()
                                for d in data.split('=') if d!= '']
