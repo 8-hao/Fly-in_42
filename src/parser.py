@@ -85,7 +85,6 @@ class Map_parser():
         hub = self.validate_mandatory_data(mandatory_data)
         hub["hub_type"] = hub_type
         hub = self.validate_optional_data(hub, optional_data)
-        print(hub)
         self.data["hubs"].append(hub)
     
     def validate_mandatory_data(self, mandatory_data) :

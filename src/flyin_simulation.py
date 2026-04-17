@@ -10,4 +10,4 @@ class FlyinSimulation:
         parsed_map = parser.parse_map()
         graph = Graph()
         graph.graph_initializer(parsed_map)
-        
+        print(graph.bfs())
