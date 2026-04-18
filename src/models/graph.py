@@ -23,36 +23,31 @@ class Graph:
                 self.start_zone = zone 
             if zone.hub_type == 'end_hub':
                 self.end_zone = zone 
-    class tree:
-        def __init__(self, parent, current, son):
-            self.parent = parent 
-            self.current = current
-            self.son = son
-        
 
     def bfs(self):
-        '''parent[neighbor] = currentzone'''
-        queue = deque()
+        myqueue = deque()
         visited = set()
         path = []
-        track = {}
-        queue.append(self.start_zone)
-
-        while queue:
-            for neighbor in self.neighbors[queue[0].name]:
-                if neighbor == self.end_zone.name:
-                    p = neighbor
-                    while p != self.start_zone.name:
-                        path.append(p)
-                        p = track[p]
-                    path.append(p)
-                    return path
-                if neighbor not in visited:
-                    queue.append(self.zones[neighbor])
-                    track[queue[0]] =[self.zones[neighbor].name]
-                    visited.add(queue[0].name)
-            queue.popleft()
+        tree = {}
+        
+        myqueue.append(self.start_zone)
+        visited.add(self.start_zone)
+        while myqueue:
+            if myqueue[0].name == self.end_zone.name:
+                q = myqueue[0].name
+                while q != self.start_zone.name:
+                    path.append(q)
+                    q = tree[q]
+                path.append(q)
+                return path[-1::-1]
+            for zone in self.neighbors[myqueue[0].name]:
+                if self.zones[zone] not in visited:
+                    myqueue.append(self.zones[zone])
+                    tree[zone] =  myqueue[0].name
+                    visited.add(self.zones[zone])
+            myqueue.popleft()
         return path
+
                 
 
 
