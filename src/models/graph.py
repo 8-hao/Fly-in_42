@@ -1,5 +1,6 @@
 from models.parsed_map import ParsedMap
 from collections import deque
+from exceptions import ConnectionError
 class Graph:
 
     def __init__(self):
@@ -20,9 +21,9 @@ class Graph:
             self.neighbors[zone2].append(zone1)
         for zone in parsedMap.zones:
             if zone.hub_type == 'start_hub':
-                self.start_zone = zone 
+                self.start_zone = zone
             if zone.hub_type == 'end_hub':
-                self.end_zone = zone 
+                self.end_zone = zone
 
     def bfs(self):
         myqueue = deque()
@@ -46,8 +47,15 @@ class Graph:
                     tree[zone] =  myqueue[0].name
                     visited.add(self.zones[zone])
             myqueue.popleft()
+        if len(path) == 0:
+            raise ConnectionError()
         return path
 
+    def dijkstras(self):
+        distance = [{zone:float('inf')} for zone in self.zones.keys()]
+
+        visited = []
+        print(len(distance))
                 
 
 

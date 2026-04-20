@@ -41,3 +41,8 @@ class DuplicateConnection(FlyinErrors):
     def __init__(self, line, message):
         message = f"❌ Duplicate connection detected on line {line}: {message}"
         super().__init__(message)
+
+class ConnectionError(FlyinErrors):
+    def __init__(self):
+        message = f"❌ The connection doesn't connect the start and the end zones"
+        super().__init__(message)
