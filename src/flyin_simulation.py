@@ -10,6 +10,6 @@ class FlyinSimulation:
         parsed_map = parser.parse_map()
         graph = Graph()
         graph.graph_initializer(parsed_map)
-        graph.bfs()
-        graph.dijkstras()
+        graph.bfs_algo()
+        print(graph.dijkstras())
 

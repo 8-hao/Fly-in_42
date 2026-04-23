@@ -1,5 +1,6 @@
 from models.parsed_map import ParsedMap
 from collections import deque
+import heapq
 from exceptions import ConnectionError
 class Graph:
 
@@ -25,7 +26,7 @@ class Graph:
             if zone.hub_type == 'end_hub':
                 self.end_zone = zone
 
-    def bfs(self):
+    def bfs_algo(self):
         myqueue = deque()
         visited = set()
         path = []
@@ -52,10 +53,36 @@ class Graph:
         return path
 
     def dijkstras(self):
-        distance = [{zone:float('inf')} for zone in self.zones.keys()]
+        distance = {zone:float('inf') for zone in self.zones.keys()}
+        distance[self.start_zone.name] = 0
 
-        visited = []
-        print(len(distance))
-                
+        track = {}
+        heap = []
+        path = []
+    
+        heapq.heappush(heap, (0, self.start_zone.name))
+        while heap:
+            cost, name = heapq.heappop(heap)
+            if distance[name] < cost:
+                continue
+            
+            if name == self.end_zone.name:
+                q = name 
+                while q != self.start_zone.name:
+                    path.append(q)
+                    q = track[q]
+                path.append(q)
+                return path[::-1]
+
+
+            for neighbor in self.neighbors[name]:
+                current_zone = self.zones[neighbor]
+                if distance[neighbor] > cost + current_zone.cost:
+                    c = cost + current_zone.cost
+                    heapq.heappush(heap, (c, neighbor))
+                    distance[neighbor] = c
+                    track[neighbor] = name
+        return path
+
 
 
