@@ -9,10 +9,13 @@ class FlyinSimulation:
     def run(self):
         parser = Map_parser(self.file_path)
         parsed_map = parser.parse_map()
-        graph = Graph()
-        visualizer = Visualizer()
-        graph.graph_initializer(parsed_map)
+
+        graph = Graph(parsed_map)
+        graph.graph_initializer()
+
+
         graph.bfs_algo()
-        print(graph.dijkstras())
-        print(graph.turns)
-        visualizer.run([graph.zones[g] for g in graph.zones], graph.start_zone.x, graph.end_zone.x)
+        graph.dijkstras()
+
+        visualizer = Visualizer(graph)
+        visualizer.run()

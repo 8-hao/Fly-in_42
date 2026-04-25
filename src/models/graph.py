@@ -4,24 +4,25 @@ import heapq
 from exceptions import ConnectionError
 class Graph:
 
-    def __init__(self):
+    def __init__(self, parsedMap:ParsedMap):
         self.start_zone = None
         self.zones = {}
         self.connections = {}
         self.neighbors= {}
         self.end_zone = None
         self.turns = 0
+        self.parsedMap = parsedMap
     
-    def graph_initializer(self, parsedMap:ParsedMap):
-        self.zones = {zone.name:zone for zone in parsedMap.zones}
-        self.connections = {connection.edge:connection for connection in parsedMap.connections}
-        self.neighbors = {zone.name:[] for zone in parsedMap.zones}
+    def graph_initializer(self):
+        self.zones = {zone.name:zone for zone in self.parsedMap.zones}
+        self.connections = {connection.edge:connection for connection in  self.parsedMap.connections}
+        self.neighbors = {zone.name:[] for zone in  self.parsedMap.zones}
         
-        for connection in parsedMap.connections:
+        for connection in self.parsedMap.connections:
             zone1, zone2 = connection.edge
             self.neighbors[zone1].append(zone2)
             self.neighbors[zone2].append(zone1)
-        for zone in parsedMap.zones:
+        for zone in self.parsedMap.zones:
             if zone.hub_type == 'start_hub':
                 self.start_zone = zone
             if zone.hub_type == 'end_hub':
@@ -85,6 +86,3 @@ class Graph:
                     distance[neighbor] = c
                     track[neighbor] = name
         return path
-
-
-
