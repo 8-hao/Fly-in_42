@@ -10,6 +10,7 @@ class Graph:
         self.connections = {}
         self.neighbors= {}
         self.end_zone = None
+        self.turns = 0
     
     def graph_initializer(self, parsedMap:ParsedMap):
         self.zones = {zone.name:zone for zone in parsedMap.zones}
@@ -67,7 +68,8 @@ class Graph:
                 continue
             
             if name == self.end_zone.name:
-                q = name 
+                q = name
+                self.turns = cost
                 while q != self.start_zone.name:
                     path.append(q)
                     q = track[q]
