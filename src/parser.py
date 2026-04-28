@@ -55,7 +55,7 @@ class Map_parser():
                 raise InvalidValueError(self.lines_counter, f"Drone count must be a positive integer")
             self.data["nb_drones"] = drone_count
         except ValueError:
-            raise InvalidValueError(self.lines_counter, f"Invalid drone count '{drone_count}'")
+            raise InvalidValueError(self.lines_counter, f"Invalid drone count '{data}'")
         except (InvalidValueError, DuplicateValueError) as e:
             raise e
             

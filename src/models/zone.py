@@ -1,9 +1,10 @@
 
 class Zone:
     costs = {"normal":1,
-                 "blocked":10**100,
-                 "restricted":2,
-                 "priority":1}
+                "blocked":10**100,
+                "restricted":2,
+                "priority":1
+            }
 
     def __init__(self, name, x, y, color, zone_type, max_drones, hub_type):
         self.name = name

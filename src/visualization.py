@@ -6,18 +6,15 @@ RED = (128, 0, 32)
 class Visualizer:
     X = 1200
     Y = 800
-    RADUIS = 50
+    RADUIS = 40
     title = "Fly-in demo"
-    background = (164, 125, 171)
-    colors = [(139, 0, 0), (0, 0, 128), (144, 238, 144), (255, 234, 0)]
-    points = [(100, 100), (200, 50), (300, 100), (250, 200), (150, 200)]
 
-    def __init__(self, graph):
+    def __init__(self, graph, drones):
         self.running = True
         self.screen = pygame.display.set_mode((Visualizer.X, Visualizer.Y))
         self.graph = graph
         self.distance = 0
-        self.clock = pygame.time.Clock()
+        self.drones = drones
 
     def run(self):
         graph_width = self.graph.end_zone.x - self.graph.start_zone.x
@@ -32,34 +29,12 @@ class Visualizer:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     self.running = False
-            if not_draw_zone:
-                self.screen.fill("black")
-                self.draw_zones(graphx, graphy, graph_width)
-                currentx = self.graph.start_zone.x + graphx
-                currenty = self.graph.start_zone.y + graphy
-                self.draw_drones(currentx, currenty)
-                for zone in path[1:]:
-                    zone = self.graph.zones[zone]
-                    x = graphx + self.distance * int(zone.x)
-                    y = graphy + 100 * int(zone.y)
-                    while abs(currentx - x) > 1 or abs(currenty - y) > 1:
-                        if currentx < x:
-                            currentx += 0.4
-                        if currentx > x:
-                            currentx-=0.4
-                        if currenty < y:
-                            currenty += 0.4
-                        if currenty > y:
-                            currenty -= 0.4
-                        self.screen.fill("black")
-                        self.draw_zones(graphx, graphy, graph_width)
-                        self.draw_drones(currentx, currenty)
-                        pygame.display.flip()
-                not_draw_zone = 0
+            self.screen.fill("black")
+            self.draw_zones(graphx, graphy, graph_width)
             pygame.display.flip()
     
     def draw_zones(self, graphx, graphy, graph_width):
-        raduis = 40 - graph_width
+        raduis = Visualizer.RADUIS - graph_width
         #width = 6 - int(graph_width/2)
         width = 0
         zones = [self.graph.zones[g] for g in self.graph.zones]
@@ -108,12 +83,12 @@ Visualizer
   - screen:         pygame surface
   - clock:          pygame clock
 
-  - run()           → the pygame loop
+  - x run()           → the pygame loop
   - handle_events() → keyboard input (space to pause, arrows to step)
   - render_frame()  → draws current turn
   -x draw_zones()    → draws all zone circles with correct colors
   -x draw_connections() → draws lines between connected zones
-  - draw_drones()   → draws drone markers at their current positions
+  -x draw_drones()   → draws drone markers at their current positions
   - draw_ui()       → turn counter, drone count, stats
 
 
