@@ -1,9 +1,12 @@
 class Drone:
 
-    def __init__(self, id, current_zone):
+    def __init__(self, id, current_zone, start_x, start_y, path):
         self.id = "D"+str(id)
         self.current_zone = current_zone
-        self.path = []
+        self.current_x  = start_x
+        self.current_y = start_y
+        self.path = path
 
     def __str__(self):
         return f"{self.id}-{self.current_zone}"
+ 

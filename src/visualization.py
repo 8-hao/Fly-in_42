@@ -2,6 +2,11 @@ import pygame
 from collections import deque
 import time 
 
+
+"""
+    self.start_graph_x, self.start_graph_y : where i start drawing
+    distance : distance between zones 
+"""
 RED = (128, 0, 32)
 class Visualizer:
     X = 1200
@@ -15,37 +20,62 @@ class Visualizer:
         self.graph = graph
         self.distance = 0
         self.drones = drones
+        self.start_graph_x = 0
+        self.start_graph_y = 0
 
     def run(self):
         graph_width = self.graph.end_zone.x - self.graph.start_zone.x
         self.distance = 180 - graph_width*8
-        not_draw_zone = 1
-        graphy = Visualizer.Y/2
-        graphx = (Visualizer.X - graph_width * self.distance)//2
-        path = self.graph.dijkstras()
+        self.start_graph_y = Visualizer.Y/2
+        self.start_graph_x = (Visualizer.X - graph_width * self.distance)//2
 
         pygame.display.set_caption(Visualizer.title)
         while self.running:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     self.running = False
+            for drone in self.drones:
+                if drone.current_zone != self.graph.end_zone.name:
+                    self.draw_drones(drone, graph_width)
+            self.draw_zones(graph_width)
+        
+    def draw_drones(self, drone, graph_width):
+        targetx = 0
+        targety = 0
+        current_x = self.start_graph_x + drone.current_x * self.distance
+        current_y = self.start_graph_y + drone.current_y * 100
+        index = drone.path.index(drone.current_zone) +1
+        if index < len(drone.path):
+            targetx = self.start_graph_x + self.graph.zones[drone.path[index]].x * self.distance
+            targety = self.start_graph_y + self.graph.zones[drone.path[index]].y * 100
+            drone.current_zone = drone.path[index]
+            drone.current_x = self.graph.zones[drone.path[index]].x
+            drone.current_y = self.graph.zones[drone.path[index]].y
+        
+        while current_x < targetx and current_y < targety:
             self.screen.fill("black")
-            self.draw_zones(graphx, graphy, graph_width)
+            self.draw_zones(graph_width)
+            img = pygame.image.load('src/rose.png')
+            img = pygame.transform.scale(img, (30, 30))
+            img.convert()
+            rect = img.get_rect()
+            rect.center = current_x, current_y
+            self.screen.blit(img, rect)
             pygame.display.flip()
+            current_x += 0.1
+            current_y += 0.1
     
-    def draw_zones(self, graphx, graphy, graph_width):
+    def draw_zones(self,graph_width):
         raduis = Visualizer.RADUIS - graph_width
-        #width = 6 - int(graph_width/2)
-        width = 0
         zones = [self.graph.zones[g] for g in self.graph.zones]
-        self.draw_connections(graphx, graphy)
+        self.draw_connections()
         for zone in zones:
-                color = "black" if zone.color == "none" else zone.color
-                x = graphx + self.distance * zone.x
-                y = graphy + 100*zone.y
-                pygame.draw.circle(self.screen, color, (x, y), raduis, width)
+                color = "cyan" if zone.color == "none" else zone.color
+                x = self.start_graph_x + self.distance * zone.x
+                y = self.start_graph_y + 100*zone.y
+                pygame.draw.circle(self.screen, color, (x, y), raduis, 0)
     
-    def draw_connections(self, graphx, graphy):
+    def draw_connections(self):
         visited = set()
         myqueue = deque()
 
@@ -53,26 +83,18 @@ class Visualizer:
 
         while myqueue:
             zone_name, sx, sy = myqueue[0].name,  myqueue[0].x, myqueue[0].y
-            sx = graphx + self.distance * sx
-            sy = graphy + 100*sy
+            sx = self.start_graph_x + self.distance * sx
+            sy = self.start_graph_y + 100*sy
             visited.add(zone_name)
             for neighbor in self.graph.neighbors[zone_name]:
                 if neighbor not in visited:
                     next_zone = self.graph.zones[neighbor]
                     x, y = next_zone.x, next_zone.y
-                    x = graphx + self.distance * x
-                    y = graphy + 100*y
+                    x = self.start_graph_x + self.distance * x
+                    y = self.start_graph_y + 100*y
                     pygame.draw.line(self.screen, "white", (sx,sy), (x,y), 6)
                     myqueue.append(next_zone)
             myqueue.popleft()
-
-    def draw_drones(self, x, y):
-        img = pygame.image.load('src/rose.png')
-        img = pygame.transform.scale(img, (30, 30))
-        img.convert()
-        rect = img.get_rect()
-        rect.center = x, y
-        self.screen.blit(img, rect)
 
 
 """

@@ -216,4 +216,4 @@ class Map_parser():
                               connection["zone2"],
                               connection["max_link_capacity"])
             parsed_map.add_connection(link)
-        return parsed_map
+        return parsed_map 

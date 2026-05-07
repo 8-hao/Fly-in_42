@@ -14,9 +14,13 @@ class FlyinSimulation:
 
         graph = Graph(parsed_map)
         graph.graph_initializer()
-
-        for i in range(1, parsed_map.nb_drones+1):
-            drones.append(Drone(i, graph.start_zone.name))
+        path = graph.dijkstras()
+        for i in range(0,1):
+            drones.append(Drone(i,
+                                graph.start_zone.name,
+                                graph.start_zone.x,
+                                graph.start_zone.y,
+                                path))
         
         
 
