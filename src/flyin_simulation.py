@@ -2,6 +2,9 @@ from parser import Map_parser
 from models.graph import Graph
 from models.drone import Drone
 from visualization import Visualizer
+from scheduler import Scheduler
+from models.reservationTable import ReservationTable
+
 
 class FlyinSimulation:
     def __init__(self, file_path):
@@ -14,15 +17,16 @@ class FlyinSimulation:
 
         graph = Graph(parsed_map)
         graph.graph_initializer()
-        path = graph.dijkstras()
+    
         for i in range(0,1):
             drones.append(Drone(i,
                                 graph.start_zone.name,
                                 graph.start_zone.x,
-                                graph.start_zone.y,
-                                path))
-        
-        
+                                graph.start_zone.y))
 
-        visualizer = Visualizer(graph, drones)
-        visualizer.run()
+        scheduler = Scheduler(drones, graph)
+        scheduler.run()
+
+
+        #visualizer = Visualizer(graph, drones)
+        #visualizer.run()
