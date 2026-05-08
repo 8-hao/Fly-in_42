@@ -4,8 +4,8 @@ class Scheduler:
         self.drones = drones
         self.graph = graph
         self.reservation_table = ReservationTable()
-        self.drones_reached_end = 0
-        self.turns = 0
+        self.drones_not_reached_end = False
+        self.turns_count = 0
 
     def set_paths(self):
         path = self.graph.dijkstras()
@@ -15,16 +15,20 @@ class Scheduler:
 
     def run(self):
         self.set_paths()
-        while self.drones_reached_end != len(self.drones):
-            self.reservation_table.turns[self.turns] = {}
+        end_zone = self.graph.end_zone.name
+        while self.drones_not_reached_end is False:
+            output = []
             for drone in self.drones:
-                if drone.current_zone != self.graph.end_zone.name:
-                    ...
-
-
-
-            self.reservation_table.turns += 1
-
+                if drone.current_zone != end_zone:
+                    index = drone.path.index(drone.current_zone)+1
+                    zone_name = drone.path[index]
+                    if self.reservation_table.is_available(self.turns_count, zone_name, self.graph.zones[zone_name].max_drones):
+                        self.reservation_table.reserve(self.turns_count, zone_name, drone.id)
+                        drone.current_zone = zone_name
+                        output.append(f'{drone.id}-{drone.current_zone}')
+            self.turns_count += 1
+            self.drones_not_reached_end = all(drone.current_zone == end_zone for drone in self.drones)
+            print(' '.join(output))
 
 """
 can drone move to next zone?

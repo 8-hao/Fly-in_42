@@ -18,15 +18,15 @@ class FlyinSimulation:
         graph = Graph(parsed_map)
         graph.graph_initializer()
     
-        for i in range(0,1):
+        for i in range(0,parsed_map.nb_drones):
             drones.append(Drone(i,
                                 graph.start_zone.name,
                                 graph.start_zone.x,
                                 graph.start_zone.y))
 
         scheduler = Scheduler(drones, graph)
-        scheduler.run()
+        turns = scheduler.run()
 
 
-        #visualizer = Visualizer(graph, drones)
-        #visualizer.run()
+        visualizer = Visualizer(graph, drones, turns)
+        visualizer.run()
