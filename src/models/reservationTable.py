@@ -13,9 +13,9 @@ class ReservationTable:
             return True
         return False
     
-    def reserve(self, turn :int, zone_name :str, drone_name):
+    def reserve(self, turn :int, zone_name :str, drone):
         if turn not in self.turns.keys():
             self.turns[turn] = {}
         if zone_name not in self.turns[turn].keys():
             self.turns[turn][zone_name] = []
-        self.turns[turn][zone_name].append(drone_name)
+        self.turns[turn][zone_name].append(drone)

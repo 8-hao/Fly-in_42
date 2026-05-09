@@ -23,12 +23,13 @@ class Scheduler:
                     index = drone.path.index(drone.current_zone)+1
                     zone_name = drone.path[index]
                     if self.reservation_table.is_available(self.turns_count, zone_name, self.graph.zones[zone_name].max_drones):
-                        self.reservation_table.reserve(self.turns_count, zone_name, drone.id)
+                        self.reservation_table.reserve(self.turns_count, zone_name, drone)
                         drone.current_zone = zone_name
                         output.append(f'{drone.id}-{drone.current_zone}')
             self.turns_count += 1
             self.drones_not_reached_end = all(drone.current_zone == end_zone for drone in self.drones)
             print(' '.join(output))
+        return self.reservation_table.turns
 
 """
 can drone move to next zone?
@@ -36,4 +37,14 @@ can drone move to next zone?
     → if yes: call reserve, then update drone position
     → if no: drone waits (don't call reserve)
 
+"""
+
+"""
+parse → build graph → create N drones → 
+create scheduler(graph, drones) → 
+scheduler.assign_paths() → 
+scheduler.schedule_all_drones() → 
+turns = scheduler.build_turn_states() → 
+print terminal output from turns → 
+visualizer(graph, turns).run()
 """
