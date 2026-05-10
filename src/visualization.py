@@ -1,11 +1,12 @@
 from enum import IntEnum
 import pygame
 from collections import deque
+import time
 
 class Values(IntEnum):
     SCREENX = 1280,
     SCREENY =  720
-    RADUIS = 35
+    RADUIS = 25
 
 
 
@@ -16,35 +17,66 @@ class Visualizer():
         self.turns = turns
 
     def run(self):
-        print(len(self.graph.zones))
         pygame.init()
         screen = pygame.display.set_mode((Values.SCREENX, Values.SCREENY))
         running = True
         not_end = 1
+        max_x = max(zone.x for zone in self.graph.zones.values())
+        connection_length = 180 - max_x *8 
+        x, y = (Values.SCREENX - (max_x * connection_length)) /2 ,Values.SCREENY / 2
         while running:
-            # process_input
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
             if not_end:
+                screen.fill((180, 80, 108))
+                self.draw_zones_connections(screen, x, y, connection_length)
+                pygame.display.update()
+                # draw all drones in the start point and sit the current x and y to the starting point
+                for drone in self.drones:
+                    drone.current_x = x
+                    drone.current_y = y
                 for turn, table in self.turns.items():
-                    for zone_name, drone_list in table.items():
-                        print(zone_name)
-                    screen.fill((180, 80, 108))
-                    self.draw_zones_connections(screen)
-                    #render
-                    pygame.display.update()
+                    program = {}
+                    next_zone = ''
+                    reached = 0
+                    for drone in self.drones:
+                        for zone_name, list in table.items():
+                            if drone in list:
+                                program[drone] =  zone_name
+                                next_zone = zone_name
+                        if next_zone == '':
+                            program[drone] = drone.current_zone
+                        next_zone =''
+                    while reached < len(program):
+                        screen.fill((180, 80, 108))
+                        self.draw_zones_connections(screen, x, y, connection_length)
+                        for d, target_zone in program.items():
+                            print(d.id)
+                            zone = self.graph.zones[target_zone]
+                            target_x = x + zone.x * connection_length
+                            target_y = y + zone.y * connection_length
+                            if d.current_x == target_x and d.current_y == target_y and d.current_zone != target_zone:
+                                reached += 1
+                                d.current_zone = target_zone
+                            if d.current_x < target_x:
+                                d.current_x += 1
+                            if d.current_y < target_y:
+                                d.current_y += 1
+                            if d.current_x > target_x:
+                                d.current_x -= 1
+                            if d.current_x > target_x:
+                                d.current_y -= 1
+                            self.drone_draw(screen, d, d.current_x, d.current_y)
+                        pygame.display.update()
                     if turn+1 == len(self.turns):
                         not_end = 0
         pygame.quit()
     
-    def draw_zones_connections(self, screen):
-        max_x = max(zone.x for zone in self.graph.zones.values())
-        connection_length = 180 - max_x *8 
-        x, y = (Values.SCREENX - (max_x * connection_length)) /2 ,Values.SCREENY / 2
+    def draw_zones_connections(self, screen, x, y, connection_length):
         font = pygame.font.SysFont(None, 13)
         self.draw_connections(screen, x, y, connection_length)
-        for name, zone in self.graph.zones.items():
+        for _, zone in self.graph.zones.items():
             zone_x = x + zone.x * connection_length
             zone_y = y + zone.y * connection_length
             text = zone.name +"("+str(zone.zone_type)+")"
@@ -70,6 +102,16 @@ class Visualizer():
                     end_x = x + self.graph.zones[neighbor].x * connection_length
                     end_y = y + self.graph.zones[neighbor].y * connection_length
                     pygame.draw.line(screen, "WHITE", (start_x, start_y), (end_x, end_y), width=2)
+
+    def drone_draw(self, screen, drone, x, y):
+        img = pygame.image.load(drone.image_path)
+        img.convert()
+        img = pygame.transform.scale(img, (50, 50))
+        
+        rect = img.get_rect()
+        rect.center = (x, y)
+        screen.blit(img, rect)
+    
     
 
 """

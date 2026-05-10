@@ -5,7 +5,7 @@ class Drone:
         self.current_zone = current_zone
         self.current_x  = start_x
         self.current_y = start_y
-        self.image_path = path
+        self.image_path = image_path
         self.path = []
 
     def __str__(self):
