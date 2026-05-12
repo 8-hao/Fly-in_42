@@ -23,8 +23,8 @@ class Visualizer():
         self.turn_counter  = 0 
 
     def run(self):
-        pygame.init()
         self.layout_initializer()
+        pygame.init()
         running = True
         while running:
             self.events_handler()
@@ -36,11 +36,11 @@ class Visualizer():
         for drone in self.drones:
             for zone_name, drones_list in self.turns[self.turn_counter].items():
                 if drone in drones_list:
+                    drone.next_zone = zone_name
                     zone_obj = self.graph.zones[zone_name]
                     zone_x, zone_y = self.coordinates_converter((zone_obj.x, zone_obj.y))
-                    if drone.current_x == zone_x and drone.current_y == zone_y:
-                        counter += 1
-    
+            if drone.current_zone == drone.next_zone:
+                counter += 1
         if counter != len(self.drones):
             for drone in self.drones:
                 for zone_name, drones_list in self.turns[self.turn_counter].items():
@@ -56,6 +56,8 @@ class Visualizer():
                                 drone.current_x -= 1
                             if drone.current_y > zone_y:
                                 drone.current_y -= 1
+                            if drone.current_x == zone_x and drone.current_y == zone_y:
+                                drone.current_zone = zone_name
         else:
             self.turn_counter += 1
 
@@ -80,6 +82,8 @@ class Visualizer():
         for drone in self.drones:
             drone.current_x = self.offset_x + (self.graph.start_zone.x * self.connection_length)
             drone.current_y = self.offset_y + (self.graph.start_zone.x * self.connection_length)
+            drone.next_zone = self.graph.start_zone.name
+            drone.current_zone = self.graph.start_zone.name
 
 
     def events_handler(self):

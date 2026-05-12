@@ -28,7 +28,7 @@ class Scheduler:
                         output.append(f'{drone.id}-{drone.current_zone}')
             self.turns_count += 1
             self.drones_not_reached_end = all(drone.current_zone == end_zone for drone in self.drones)
-            print(' '.join(output))
+            #print(' '.join(output))
         return self.reservation_table.turns
 
 """

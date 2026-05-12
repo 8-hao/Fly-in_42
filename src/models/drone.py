@@ -6,6 +6,7 @@ class Drone:
         self.current_x  = start_x
         self.current_y = start_y
         self.image_path = image_path
+        self.next_zone = ''
         self.path = []
 
     def __str__(self):
