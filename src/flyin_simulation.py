@@ -29,9 +29,9 @@ class FlyinSimulation:
                                 graph.start_zone.x,
                                 graph.start_zone.y,
                                 self.path[0]))
+        graph.yen_algorithm()
+        # scheduler = Scheduler(drones, graph)
+        # turns = scheduler.run()
 
-        scheduler = Scheduler(drones, graph)
-        turns = scheduler.run()
-
-        visualizer = Visualizer(graph, drones, turns)
-        visualizer.run()
+        # visualizer = Visualizer(graph, drones, turns)
+        # visualizer.run()

@@ -1,6 +1,7 @@
 from models.parsed_map import ParsedMap
 from collections import deque
 import heapq
+import copy
 from exceptions import ConnectionError
 class Graph:
 
@@ -54,7 +55,7 @@ class Graph:
             raise ConnectionError()
         return path
 
-    def dijkstras(self):
+    def dijkstras(self, neighbors):
         distance = {zone:float('inf') for zone in self.zones.keys()}
         distance[self.start_zone.name] = 0
 
@@ -75,14 +76,44 @@ class Graph:
                     path.append(q)
                     q = track[q]
                 path.append(q)
-                return path[::-1]
+                return (cost, path[::-1])
 
 
-            for neighbor in self.neighbors[name]:
+            for neighbor in neighbors[name]:
                 current_zone = self.zones[neighbor]
                 if distance[neighbor] > cost + current_zone.cost:
                     c = cost + current_zone.cost
                     heapq.heappush(heap, (c, neighbor))
                     distance[neighbor] = c
                     track[neighbor] = name
-        return path
+        return (0,path)
+    
+    def yen_algorithm(self):
+        original_neighbors =copy.deepcopy(self.neighbors)
+        cost, A = self.dijkstras(original_neighbors)
+
+        B = []
+        paths = {}
+
+        paths[cost] = []
+        paths[cost].append(A)
+        heapq.heappush(B, (cost, A))
+        while B:
+            co, path= heapq.heappop(B)
+            i = 0
+            while i+1 < len(path):
+                connections = copy.deepcopy(original_neighbors)
+                connections[path[i]].remove(path[i+1])
+                connections[path[i+1]].remove(path[i])
+                c, result = self.dijkstras(connections)
+                if len(result) != 0 and result != None:
+                    if c not in paths.keys():
+                        paths[c] = []
+                    if result not in paths[c]:
+                        paths[c].append(result)
+                        heapq.heappush(B, (c, result))
+                i+=1
+        print(paths)
+        return sorted(paths, key=lambda x:x)
+
+
