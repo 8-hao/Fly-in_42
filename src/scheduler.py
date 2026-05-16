@@ -16,7 +16,7 @@ class Scheduler:
             for path in paths:
                 bottleneck = float('inf')
                 for zone in path:
-                    bottleneck = min(self.graph.zones[zone].cost, bottleneck)
+                    bottleneck = min(self.graph.zones[zone].max_drones, bottleneck)
                 p = Path(i, path, cost, bottleneck)
                 processed_path.append(p)
                 i += 1
@@ -39,11 +39,17 @@ class Scheduler:
         while self.drones_not_reached_end is False:
             output = []
             for drone in self.drones:
+                is_restricted = 0
                 if drone.current_zone != end_zone:
                     index = drone.path.index(drone.current_zone)+1
                     zone_name = drone.path[index]
+                    zone = self.graph.zones[zone_name]
+                    if zone.zone_type == "restricted":
+                        is_restricted = 1
                     if self.reservation_table.is_available(self.turns_count, zone_name, self.graph.zones[zone_name].max_drones):
                         self.reservation_table.reserve(self.turns_count, zone_name, drone)
+                        if is_restricted:
+                            self.reservation_table.reserve(self.turns_count+1, zone_name, drone)
                         drone.current_zone = zone_name
                         output.append(f'{drone.id}-{drone.current_zone}')
             self.turns_count += 1
