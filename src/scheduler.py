@@ -14,9 +14,16 @@ class Scheduler:
         data = self.graph.yen_algorithm()
         for cost, paths in data.items():
             for path in paths:
+                j = 0
                 bottleneck = float('inf')
                 for zone in path:
                     bottleneck = min(self.graph.zones[zone].max_drones, bottleneck)
+                while j+1 < len(path):
+                    connection = (path[i], path[i+1])
+                    if connection not in self.graph.connections.keys():
+                        connection = (path[i+1], path[i])
+                    bottleneck = min(self.graph.connections[connection].max_capacity, bottleneck)
+                    j += 1
                 p = Path(i, path, cost, bottleneck)
                 processed_path.append(p)
                 i += 1
@@ -24,6 +31,8 @@ class Scheduler:
 
     def set_paths(self):
         paths = self.prepare_paths_for_assignment()
+        for path in paths:
+            print(path.path)
         for drone in self.drones:
             costs = []
             for path in paths:
@@ -55,7 +64,6 @@ class Scheduler:
             self.turns_count += 1
             self.drones_not_reached_end = all(drone.current_zone == end_zone for drone in self.drones)
             #print(' '.join(output))
-        print(len(self.reservation_table.turns))
         return self.reservation_table.turns
 
 """

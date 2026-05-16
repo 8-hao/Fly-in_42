@@ -20,7 +20,7 @@ class FlyinSimulation:
         drones = []
         parser = Map_parser(self.file_path)
         parsed_map = parser.parse_map()
-
+    
         graph = Graph(parsed_map)
         graph.graph_initializer()
         for i in range(0,parsed_map.nb_drones):
@@ -31,6 +31,6 @@ class FlyinSimulation:
                                 self.path[0]))
         scheduler = Scheduler(drones, graph)
         turns = scheduler.run()
-
-        visualizer = Visualizer(graph, drones, turns)
-        visualizer.run()
+        print(len(turns.keys()))
+        #visualizer = Visualizer(graph, drones, turns)
+        #visualizer.run()
