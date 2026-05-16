@@ -99,7 +99,7 @@ class Graph:
         paths[cost].append(A)
         heapq.heappush(B, (cost, A))
         while B:
-            co, path= heapq.heappop(B)
+            _, path= heapq.heappop(B)
             i = 0
             while i+1 < len(path):
                 connections = copy.deepcopy(original_neighbors)
@@ -113,7 +113,6 @@ class Graph:
                         paths[c].append(result)
                         heapq.heappush(B, (c, result))
                 i+=1
-        print(paths)
-        return sorted(paths, key=lambda x:x)
+        return paths
 
 

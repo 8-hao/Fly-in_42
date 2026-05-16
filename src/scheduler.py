@@ -1,4 +1,5 @@
 from models.reservationTable import ReservationTable
+from models.path import Path
 class Scheduler:
     def __init__(self, drones, graph):
         self.drones = drones
@@ -7,11 +8,30 @@ class Scheduler:
         self.drones_not_reached_end = False
         self.turns_count = 0
 
+    def prepare_paths_for_assignment(self):
+        processed_path = []
+        i = 1
+        data = self.graph.yen_algorithm()
+        for cost, paths in data.items():
+            for path in paths:
+                bottleneck = float('inf')
+                for zone in path:
+                    bottleneck = min(self.graph.zones[zone].cost, bottleneck)
+                p = Path(i, path, cost, bottleneck)
+                processed_path.append(p)
+                i += 1
+        return processed_path
+
     def set_paths(self):
-        path = self.graph.dijkstras()
+        paths = self.prepare_paths_for_assignment()
         for drone in self.drones:
-            for zone in path:
-                drone.path.append(zone)
+            costs = []
+            for path in paths:
+                costs.append(path.cost+(path.current_drone*(1/path.bottleneck)))
+            cost = min(costs)
+            path = paths[costs.index(cost)]
+            drone.path = paths[costs.index(cost)].path
+            path.current_drone += 1 
 
     def run(self):
         self.set_paths()
@@ -29,6 +49,7 @@ class Scheduler:
             self.turns_count += 1
             self.drones_not_reached_end = all(drone.current_zone == end_zone for drone in self.drones)
             #print(' '.join(output))
+        print(len(self.reservation_table.turns))
         return self.reservation_table.turns
 
 """
