@@ -31,6 +31,5 @@ class FlyinSimulation:
                                 self.path[0]))
         scheduler = Scheduler(drones, graph)
         turns = scheduler.run()
-        print(len(turns.keys()))
-        #visualizer = Visualizer(graph, drones, turns)
-        #visualizer.run()
+        visualizer = Visualizer(graph, drones, turns)
+        visualizer.run()

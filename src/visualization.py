@@ -2,11 +2,13 @@ from enum import IntEnum
 import pygame
 from collections import deque
 import time
+from math import sqrt
 
 class Values(IntEnum):
-    SCREENX = 1280
-    SCREENY =  720
+    SCREENX = 1880
+    SCREENY =  1400
     RADUIS = 25
+    SPEED = 7
 
 
 
@@ -48,40 +50,49 @@ class Visualizer():
                         zone_obj = self.graph.zones[zone_name]
                         zone_x, zone_y = self.coordinates_converter((zone_obj.x, zone_obj.y))
                         if drone.current_x != zone_x or drone.current_y != zone_y:
-                            if drone.current_x < zone_x:
-                                drone.current_x += 1
-                            if drone.current_y < zone_y:
-                                drone.current_y += 1
-                            if drone.current_x > zone_x:
-                                drone.current_x -= 1
-                            if drone.current_y > zone_y:
-                                drone.current_y -= 1
+                            self.mouve_to_next_zone(drone, zone_x, zone_y)
                             if drone.current_x == zone_x and drone.current_y == zone_y:
                                 drone.current_zone = zone_name
         else:
             self.turn_counter += 1
 
+    def mouve_to_next_zone(self, drone, zone_x, zone_y):
+        current_x = drone.current_x
+        current_y = drone.current_y
 
-                    
+        dx = zone_x - current_x
+        dy = zone_y - current_y
+
+        distance = sqrt(dx**2 + dy ** 2)
+
+        if distance < Values.SPEED:     
+            drone.current_x = zone_x
+            drone.current_y = zone_y
+        else:
+            drone.current_x += (dx/distance) * Values.SPEED
+            drone.current_y += (dy/distance) * Values.SPEED
 
     def layout_initializer(self):
         max_x = max(zone.x for zone in self.graph.zones.values())
         min_x = min(zone.x for zone in self.graph.zones.values())
 
-        max_y = max(zone.x for zone in self.graph.zones.values())
-        min_y = min(zone.x for zone in self.graph.zones.values())
+        max_y = max(zone.y for zone in self.graph.zones.values())
+        min_y = min(zone.y for zone in self.graph.zones.values())
 
         width = max_x - min_x
         height = max_y - min_y
 
-        self.connection_length = 180 - max_x * 8 
+        length = 180 - max_x * 8 
+        if length < 180:
+            length == 180
+        self.connection_length = length
 
         self.offset_x = (Values.SCREENX - (width * self.connection_length)) //2
-        self.offset_y = (Values.SCREENX - (height * self.connection_length)) //2
+        self.offset_y = (Values.SCREENY - (height * self.connection_length)) //2
 
         for drone in self.drones:
             drone.current_x = self.offset_x + (self.graph.start_zone.x * self.connection_length)
-            drone.current_y = self.offset_y + (self.graph.start_zone.x * self.connection_length)
+            drone.current_y = self.offset_y + (self.graph.start_zone.y * self.connection_length)
             drone.next_zone = self.graph.start_zone.name
             drone.current_zone = self.graph.start_zone.name
 
@@ -106,7 +117,7 @@ class Visualizer():
             text = zone.name +"("+str(zone.zone_type)+")"
             img = font.render(text, True, "BLACK")
             pygame.draw.circle(self.screen, zone.color, (zone_x, zone_y),Values.RADUIS)
-            self.screen.blit(img, (zone_x - Values.RADUIS, zone_y +Values.RADUIS+10))
+            self.screen.blit(img, (zone_x - Values.RADUIS, zone_y + Values.RADUIS+10))
 
     def draw_connections(self):
         myqueue = deque()
@@ -121,7 +132,6 @@ class Visualizer():
             visited.add(zone_name)
             for neighbor in self.graph.neighbors[zone_name]:
                 if neighbor not in visited:
-                    visited.add(neighbor)
                     myqueue.append(neighbor)
                     end_x = self.offset_x + self.graph.zones[neighbor].x * self.connection_length
                     end_y = self.offset_y + self.graph.zones[neighbor].y * self.connection_length

@@ -19,11 +19,12 @@ class Scheduler:
                 for zone in path:
                     bottleneck = min(self.graph.zones[zone].max_drones, bottleneck)
                 while j+1 < len(path):
-                    connection = (path[i], path[i+1])
+                    connection = (path[j], path[j+1])
                     if connection not in self.graph.connections.keys():
-                        connection = (path[i+1], path[i])
+                        connection = (path[j+1], path[j])
                     bottleneck = min(self.graph.connections[connection].max_capacity, bottleneck)
                     j += 1
+                print(path)
                 p = Path(i, path, cost, bottleneck)
                 processed_path.append(p)
                 i += 1
@@ -31,16 +32,10 @@ class Scheduler:
 
     def set_paths(self):
         paths = self.prepare_paths_for_assignment()
-        for path in paths:
-            print(path.path)
         for drone in self.drones:
-            costs = []
-            for path in paths:
-                costs.append(path.cost+(path.current_drone*(1/path.bottleneck)))
-            cost = min(costs)
-            path = paths[costs.index(cost)]
-            drone.path = paths[costs.index(cost)].path
-            path.current_drone += 1 
+            best_path = min(paths, key=lambda x : x.cost+(x.current_drone*(1/x.bottleneck)))
+            drone.path = best_path.path
+            best_path.current_drone += 1 
 
     def run(self):
         self.set_paths()
