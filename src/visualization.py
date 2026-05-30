@@ -3,56 +3,81 @@ import pygame
 from collections import deque
 import time
 from math import sqrt
+from random import randint, choice, uniform
 
 class Values(IntEnum):
     SCREENX = 1880
-    SCREENY =  1400
+    SCREENY = 1400
     RADUIS = 25
     SPEED = 7
 
+class Star():
+    def __init__(self,color):
+        self.x = randint(0, Values.SCREENX)
+        self.y = randint(0, Values.SCREENY)
+        self.size = uniform(1, 2)
+        self.speed = uniform(0.01, 0.09)
+        self.color =  choice([
+            (200, 200, 220),
+            (180, 180, 255),
+            (255, 240, 200),
+        ])
+        self.dx= uniform(-self.speed*0.2, self.speed*0.2)
+        self.dy = uniform(-self.speed*0.25, self.speed*0.25)
 
+class Visualizer:
 
-class Visualizer():
     def __init__(self, graph, drones, turns):
         self.graph = graph
         self.drones = drones
         self.turns = turns
-        self.screen = pygame.display.set_mode((Values.SCREENX, Values.SCREENY))
+        self.screen = None
         self.offset_x = 0
         self.offset_y = 0
         self.connection_length = 0
         self.zone_radius = 0
-        self.turn_counter  = 0 
+        self.turn_counter = 0
+        self.starts = [Star((200, 200, 220)) for _ in range(250)]
 
     def run(self):
         self.layout_initializer()
         pygame.init()
+        self.screen = pygame.display.set_mode((Values.SCREENX, Values.SCREENY))
         running = True
         while running:
             self.events_handler()
-            self.update_screen()
+            #self.update_screen()
             self.render()
+    
+    def connection_key(self, zone1, zone2):
+        return f"{max(zone1, zone2)}-{min(zone1, zone2)}"
 
     def update_screen(self):
         counter = 0
         for drone in self.drones:
             for zone_name, drones_list in self.turns[self.turn_counter].items():
-                if drone in drones_list:
-                    drone.next_zone = zone_name
-                    zone_obj = self.graph.zones[zone_name]
-                    zone_x, zone_y = self.coordinates_converter((zone_obj.x, zone_obj.y))
+                if '-' not in zone_name:
+                    if drone in drones_list:
+                        drone.next_zone = zone_name
+                        zone_obj = self.graph.zones[zone_name]
+                        zone_x, zone_y = self.coordinates_converter(
+                            (zone_obj.x, zone_obj.y)
+                        )
             if drone.current_zone == drone.next_zone:
                 counter += 1
         if counter != len(self.drones):
             for drone in self.drones:
                 for zone_name, drones_list in self.turns[self.turn_counter].items():
-                    if drone in drones_list:
-                        zone_obj = self.graph.zones[zone_name]
-                        zone_x, zone_y = self.coordinates_converter((zone_obj.x, zone_obj.y))
-                        if drone.current_x != zone_x or drone.current_y != zone_y:
-                            self.mouve_to_next_zone(drone, zone_x, zone_y)
-                            if drone.current_x == zone_x and drone.current_y == zone_y:
-                                drone.current_zone = zone_name
+                    if '-' not in zone_name:
+                        if drone in drones_list:
+                            zone_obj = self.graph.zones[zone_name]
+                            zone_x, zone_y = self.coordinates_converter(
+                                (zone_obj.x, zone_obj.y)
+                            )
+                            if drone.current_x != zone_x or drone.current_y != zone_y:
+                                self.mouve_to_next_zone(drone, zone_x, zone_y)
+                                if drone.current_x == zone_x and drone.current_y == zone_y:
+                                    drone.current_zone = zone_name
         else:
             self.turn_counter += 1
 
@@ -63,14 +88,14 @@ class Visualizer():
         dx = zone_x - current_x
         dy = zone_y - current_y
 
-        distance = sqrt(dx**2 + dy ** 2)
+        distance = sqrt(dx**2 + dy**2)
 
-        if distance < Values.SPEED:     
+        if distance < Values.SPEED:
             drone.current_x = zone_x
             drone.current_y = zone_y
         else:
-            drone.current_x += (dx/distance) * Values.SPEED
-            drone.current_y += (dy/distance) * Values.SPEED
+            drone.current_x += (dx / distance) * Values.SPEED
+            drone.current_y += (dy / distance) * Values.SPEED
 
     def layout_initializer(self):
         max_x = max(zone.x for zone in self.graph.zones.values())
@@ -82,42 +107,40 @@ class Visualizer():
         width = max_x - min_x
         height = max_y - min_y
 
-        length = 180 - max_x * 8 
-        if length < 180:
-            length == 180
-        self.connection_length = length
+        padding = 150
+        scale_x = (Values.SCREENX - 2 * padding) / width  if width  > 0 else 200
+        scale_y = (Values.SCREENY - 2 * padding) / height if height > 0 else 200
+        self.connection_length = min(scale_x, scale_y)
 
-        self.offset_x = (Values.SCREENX - (width * self.connection_length)) //2
-        self.offset_y = (Values.SCREENY - (height * self.connection_length)) //2
+        self.offset_x = (Values.SCREENX - (width * self.connection_length)) // 2
+        self.offset_y = (Values.SCREENY - (height * self.connection_length)) // 2
 
         for drone in self.drones:
-            drone.current_x = self.offset_x + (self.graph.start_zone.x * self.connection_length)
-            drone.current_y = self.offset_y + (self.graph.start_zone.y * self.connection_length)
+            drone.current_x = self.offset_x + (
+                self.graph.start_zone.x * self.connection_length
+            )
+            drone.current_y = self.offset_y + (
+                self.graph.start_zone.y * self.connection_length
+            )
             drone.next_zone = self.graph.start_zone.name
             drone.current_zone = self.graph.start_zone.name
-
 
     def events_handler(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
-    
+
     def render(self):
-        self.screen.fill((149, 143, 0))
+        self.sky_draw()
         self.draw_zones_connections()
-        self.drones_draw()
+        #self.drones_draw()
         pygame.display.update()
 
-
     def draw_zones_connections(self):
-        font = pygame.font.SysFont(None, 13)
         self.draw_connections()
         for _, zone in self.graph.zones.items():
             zone_x, zone_y = self.coordinates_converter((zone.x, zone.y))
-            text = zone.name +"("+str(zone.zone_type)+")"
-            img = font.render(text, True, "BLACK")
-            pygame.draw.circle(self.screen, zone.color, (zone_x, zone_y),Values.RADUIS)
-            self.screen.blit(img, (zone_x - Values.RADUIS, zone_y + Values.RADUIS+10))
+            pygame.draw.circle(self.screen, zone.color, (zone_x, zone_y), Values.RADUIS)
 
     def draw_connections(self):
         myqueue = deque()
@@ -127,28 +150,55 @@ class Visualizer():
 
         while myqueue:
             zone_name = myqueue.popleft()
-            start_x = self.offset_x + self.graph.zones[zone_name].x * self.connection_length
-            start_y = self.offset_y + self.graph.zones[zone_name].y * self.connection_length
+            start_x = (
+                self.offset_x + self.graph.zones[zone_name].x * self.connection_length
+            )
+            start_y = (
+                self.offset_y + self.graph.zones[zone_name].y * self.connection_length
+            )
             visited.add(zone_name)
             for neighbor in self.graph.neighbors[zone_name]:
                 if neighbor not in visited:
                     myqueue.append(neighbor)
-                    end_x = self.offset_x + self.graph.zones[neighbor].x * self.connection_length
-                    end_y = self.offset_y + self.graph.zones[neighbor].y * self.connection_length
-                    pygame.draw.line(self.screen, "WHITE", (start_x, start_y), (end_x, end_y), width=2)
+                    end_x = (
+                        self.offset_x
+                        + self.graph.zones[neighbor].x * self.connection_length
+                    )
+                    end_y = (
+                        self.offset_y
+                        + self.graph.zones[neighbor].y * self.connection_length
+                    )
+                    pygame.draw.line(
+                        self.screen,
+                        "WHITE",
+                        (start_x, start_y),
+                        (end_x, end_y),
+                        width=2,
+                    )
 
     def drones_draw(self):
         for drone in self.drones:
             img = pygame.image.load(drone.image_path)
             img.convert()
             img = pygame.transform.scale(img, (50, 50))
-            
+
             rect = img.get_rect()
             rect.center = (drone.current_x, drone.current_y)
             self.screen.blit(img, rect)
-    
+
     def coordinates_converter(self, coordinates):
-        x,y = coordinates
+        x, y = coordinates
         x = self.offset_x + x * self.connection_length
         y = self.offset_y + y * self.connection_length
-        return (x,y)
+        return (x, y)
+
+    def sky_draw(self):
+        self.screen.fill((0, 0, 0))
+        for s in self.starts:
+            if s.x >= Values.SCREENX:
+                s.x = randint(0,Values.SCREENX-1)
+            if s.y >= Values.SCREENY:
+                s.y = randint(0,Values.SCREENY-1)
+            s.x = (s.x + s.dx)
+            s.y = (s.y + s.dy)
+            pygame.draw.circle(self.screen, s.color, (s.x, s.y), s.size)
