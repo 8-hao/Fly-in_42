@@ -16,11 +16,11 @@ class Scheduler:
         data = self.graph.yen_algorithm()
         for cost, paths in data.items():
             for path in paths:
-                j = 0
+                j = 1
                 bottleneck = float("inf")
                 for zone in path:
                     bottleneck = min(self.graph.zones[zone].max_drones, bottleneck)
-                while j + 1 < len(path):
+                while j + 1 < len(path)-1:
                     connection = (path[j], path[j + 1])
                     if connection not in self.graph.connections.keys():
                         connection = (path[j + 1], path[j])
@@ -55,10 +55,14 @@ class Scheduler:
                     drone.current_zone = drone.transit_to
                     drone.transit_to = None
                     drone.transit_turn = -1
+                    drone.just_landed = True
+                else:
+                    drone.just_landed = False
 
             #state 2: In transit or move to next destination
             for drone in self.drones:
-
+                if drone.just_landed:
+                    continue
                 if drone.current_zone == self.graph.end_zone.name:
                     continue
                 if drone.transit_to is not None:

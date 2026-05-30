@@ -9,7 +9,7 @@ class Values(IntEnum):
     SCREENX = 1880
     SCREENY = 1400
     RADUIS = 25
-    SPEED = 7
+    SPEED = 1
 
 class Star():
     def __init__(self,color):
@@ -46,7 +46,7 @@ class Visualizer:
         running = True
         while running:
             self.events_handler()
-            #self.update_screen()
+            self.update_screen()
             self.render()
     
     def connection_key(self, zone1, zone2):
@@ -133,14 +133,15 @@ class Visualizer:
     def render(self):
         self.sky_draw()
         self.draw_zones_connections()
-        #self.drones_draw()
+        self.drones_draw()
         pygame.display.update()
 
     def draw_zones_connections(self):
         self.draw_connections()
         for _, zone in self.graph.zones.items():
             zone_x, zone_y = self.coordinates_converter((zone.x, zone.y))
-            pygame.draw.circle(self.screen, zone.color, (zone_x, zone_y), Values.RADUIS)
+            pygame.draw.circle(self.screen, (30, 35, 50), (zone_x, zone_y), Values.RADUIS)
+            pygame.draw.circle(self.screen, zone.color, (zone_x, zone_y), Values.RADUIS, width=3)
 
     def draw_connections(self):
         myqueue = deque()
@@ -178,13 +179,17 @@ class Visualizer:
 
     def drones_draw(self):
         for drone in self.drones:
-            img = pygame.image.load(drone.image_path)
-            img.convert()
-            img = pygame.transform.scale(img, (50, 50))
-
-            rect = img.get_rect()
-            rect.center = (drone.current_x, drone.current_y)
-            self.screen.blit(img, rect)
+            pygame.draw.circle(self.screen, drone.color, (drone.current_x, drone.current_y), 15)
+            tail_raduis = 1
+            for tail in drone.drone_tail:
+                x,y = tail
+                if tail_raduis >=10:
+                    tail_raduis = 10
+                pygame.draw.circle(self.screen, drone.color, (x, y), tail_raduis)
+                tail_raduis += 1
+            if len(drone.drone_tail) == 30:
+                drone.drone_tail.pop(0)
+            drone.drone_tail.append((drone.current_x, drone.current_y))
 
     def coordinates_converter(self, coordinates):
         x, y = coordinates
@@ -193,7 +198,7 @@ class Visualizer:
         return (x, y)
 
     def sky_draw(self):
-        self.screen.fill((0, 0, 0))
+        self.screen.fill((15, 17, 26))
         for s in self.starts:
             if s.x >= Values.SCREENX:
                 s.x = randint(0,Values.SCREENX-1)

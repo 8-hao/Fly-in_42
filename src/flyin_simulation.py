@@ -9,12 +9,7 @@ from models.reservationTable import ReservationTable
 class FlyinSimulation:
     def __init__(self, file_path):
         self.file_path = file_path
-        self.path = [
-            "src/images/flyin.png",
-            "src/images/c1.png",
-            "src/images/cat.png",
-            "src/images/cc.png",
-        ]
+
 
     def run(self):
         drones = []
@@ -30,7 +25,6 @@ class FlyinSimulation:
                     graph.start_zone.name,
                     graph.start_zone.x,
                     graph.start_zone.y,
-                    self.path[0],
                 )
             )
         scheduler = Scheduler(drones, graph)
