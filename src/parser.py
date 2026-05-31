@@ -48,11 +48,13 @@ class Map_parser:
         splited_line = [s.strip() for s in line.split(":")]
         if len(splited_line) != 2:
             raise InvalidFormatError(
-                self.lines_counter, "Invalid format. Expected: <keyword>: <data>"
+                self.lines_counter,
+                "Invalid format. Expected: <keyword>: <data>"
             )
         if splited_line[0].lower() not in self.fixed_keywords.keys():
             raise KeywordError(
-                self.lines_counter, f"'{splited_line[0]}' is not a valid keyword!"
+                self.lines_counter,
+                f"'{splited_line[0]}' is not a valid keyword!"
             )
         splited_line[0] = splited_line[0].lower()
         self.fixed_keywords[splited_line[0]](data=splited_line[1])
@@ -66,17 +68,20 @@ class Map_parser:
             drone_count = int(data)
             if drone_count <= 0:
                 raise InvalidValueError(
-                    self.lines_counter, "Drone count must be a positive integer"
+                    self.lines_counter,
+                    "Drone count must be a positive integer"
                 )
             self.data["nb_drones"] = drone_count
         except ValueError:
-            raise InvalidValueError(self.lines_counter, f"Invalid drone count '{data}'")
+            raise InvalidValueError(self.lines_counter,
+                                    f"Invalid drone count '{data}'")
         except (InvalidValueError, DuplicateValueError) as e:
             raise e
 
     def validate_hubs(self, hub_type: str, data: str) -> None:
         invalidFormat = InvalidFormatError(
-            self.lines_counter, "Expected format: 'hub: <name> <x> <y> [metadata]'"
+            self.lines_counter,
+            "Expected format: 'hub: <name> <x> <y> [metadata]'"
         )
         is_not_hub = False if hub_type == "hub" else True
         optional_data = ""
@@ -111,7 +116,8 @@ class Map_parser:
         name, x, y = mandatory_data
         if len(name) != len([c for c in name if c not in dashes_spaces]):
             raise InvalidValueError(
-                self.lines_counter, "Zone names may only contain letters and numbers."
+                self.lines_counter,
+                "Zone names may only contain letters and numbers."
             )
         if name.lower() in self.zone_names:
             raise InvalidValueError(
@@ -122,7 +128,8 @@ class Map_parser:
             x = int(x)
         except ValueError:
             raise InvalidValueError(
-                self.lines_counter, f"X value must be a valid integer, found '{x}'"
+                self.lines_counter,
+                f"X value must be a valid integer, found '{x}'"
             )
         try:
             y = int(y)

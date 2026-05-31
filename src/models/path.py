@@ -7,4 +7,5 @@ class Path:
         self.current_drone = 0
 
     def __str__(self):
-        return f"path{self.id}: costs {self.cost}, {self.bottleneck} current_drones: {self.current_drone}"
+        return (f"path{self.id}: costs {self.cost},{self.bottleneck}"
+                f"current_drones: {self.current_drone}")

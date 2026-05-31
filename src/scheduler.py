@@ -19,13 +19,15 @@ class Scheduler:
                 j = 1
                 bottleneck = float("inf")
                 for zone in path:
-                    bottleneck = min(self.graph.zones[zone].max_drones, bottleneck)
-                while j + 1 < len(path)-1:
+                    bottleneck = min(self.graph.zones[zone].max_drones,
+                                     bottleneck)
+                while j + 1 < len(path) - 1:
                     connection = (path[j], path[j + 1])
                     if connection not in self.graph.connections.keys():
                         connection = (path[j + 1], path[j])
                     bottleneck = min(
-                        self.graph.connections[connection].max_capacity, bottleneck
+                        self.graph.connections[connection].max_capacity,
+                        bottleneck
                     )
                     j += 1
                 p = Path(i, path, cost, bottleneck)
@@ -37,7 +39,7 @@ class Scheduler:
         paths = self.prepare_paths_for_assignment()
         for drone in self.drones:
             best_path = min(
-                paths, key=lambda x: x.cost + (x.current_drone * (1 / x.bottleneck))
+                paths, key=lambda x: x.cost+(x.current_drone*(1/x.bottleneck))
             )
             drone.path = best_path.path
             best_path.current_drone += 1
@@ -48,7 +50,7 @@ class Scheduler:
         while self.drones_not_reached_end is False:
             output = []
 
-            #state 1: all transit drones should land to their destination
+            # state 1: all transit drones should land to their destination
             for drone in self.drones:
                 if self.turns_count == drone.transit_turn:
                     drone.current_zone = drone.transit_to
@@ -58,7 +60,7 @@ class Scheduler:
                 else:
                     drone.just_landed = False
 
-            #state 2: In transit or move to next destination
+            # state 2: In transit or move to next destination
             for drone in self.drones:
                 if drone.just_landed:
                     continue
@@ -66,108 +68,58 @@ class Scheduler:
                     continue
                 if drone.transit_to is not None:
                     continue
-                zone_name = drone.path[drone.path.index(drone.current_zone) + 1]
+                zone_name = drone.path[drone.path.index(drone.current_zone)+1]
                 next_zone = self.graph.zones[zone_name]
-                
-                key_conn = self.reservation_table.connection_key(drone.current_zone, zone_name)
-                connection =  self.graph.connections.get((drone.current_zone, zone_name)) or self.graph.connections.get((zone_name, drone.current_zone))
+
+                key_conn = self.reservation_table.connection_key(
+                    drone.current_zone, zone_name
+                )
+                connection = self.graph.connections.get(
+                    (drone.current_zone, zone_name)
+                ) or self.graph.connections.get((zone_name,
+                                                 drone.current_zone))
                 link_capacity = connection.max_capacity
 
-                conn_ok = self.reservation_table.is_available(self.turns_count, key_conn, link_capacity)
+                conn_ok = self.reservation_table.is_available(
+                    self.turns_count, key_conn, link_capacity
+                )
 
                 if next_zone.zone_type == "restricted":
                     if zone_name == end_zone:
                         zone_ok = True
                     else:
-                        zone_ok = self.reservation_table.is_available(self.turns_count + 1, zone_name, next_zone.max_drones)
+                        zone_ok = self.reservation_table.is_available(
+                            self.turns_count + 1, zone_name,
+                            next_zone.max_drones
+                        )
                     if zone_ok and conn_ok:
-                        self.reservation_table.reserve(self.turns_count + 1, zone_name, drone)
-                        self.reservation_table.reserve(self.turns_count, key_conn, drone)
+                        self.reservation_table.reserve(
+                            self.turns_count + 1, zone_name, drone
+                        )
+                        self.reservation_table.reserve(
+                            self.turns_count, key_conn, drone
+                        )
                         drone.transit_to = zone_name
                         drone.transit_turn = self.turns_count + 1
                 else:
                     if zone_name == end_zone:
                         zone_ok = True
                     else:
-                        zone_ok = self.reservation_table.is_available(self.turns_count, zone_name, next_zone.max_drones) 
+                        zone_ok = self.reservation_table.is_available(
+                            self.turns_count, zone_name, next_zone.max_drones
+                        )
                     if zone_ok and conn_ok:
-                        self.reservation_table.reserve(self.turns_count, zone_name, drone)
-                        self.reservation_table.reserve(self.turns_count, key_conn, drone)
+                        self.reservation_table.reserve(
+                            self.turns_count, zone_name, drone
+                        )
                         drone.current_zone = zone_name
 
             self.turns_count += 1
             self.drones_not_reached_end = all(
                 drone.current_zone == end_zone for drone in self.drones
             )
-            # print(' '.join(output))
+            print(' '.join(output))
             if self.turns_count > 10000:
                 print("ERROR: possible deadlock")
                 break
         return self.reservation_table.turns
-
-
-"""
-can drone move to next zone?
-    → ask reservation table is_available
-    → if yes: call reserve, then update drone position
-    → if no: drone waits (don't call reserve)
-
-"""
-
-"""
-parse → build graph → create N drones → 
-create scheduler(graph, drones) → 
-scheduler.assign_paths() → 
-scheduler.schedule_all_drones() → 
-turns = scheduler.build_turn_states() → 
-print terminal output from turns → 
-visualizer(graph, turns).run()
-"""
-
-
-"""
- for drone in self.drones:
-                is_restricted = 0
-                if drone.current_zone != end_zone:
-                    index = drone.path.index(drone.current_zone) + 1
-                    zone_name = drone.path[index]
-                    zone = self.graph.zones[zone_name]
-                    current_zone =  self.graph.zones[drone.current_zone]
-                    if zone.zone_type == "restricted":
-                        is_restricted = 1
-                    if self.reservation_table.is_available(
-                        self.turns_count,
-                        zone_name,
-                        self.graph.zones[zone_name].max_drones,
-                    ):
-                        key_conn = self.reservation_table.connection_key(drone.current_zone, zone_name)
-                        connection =  self.graph.connections.get((drone.current_zone, zone_name)) or self.graph.connections.get((zone_name, drone.current_zone))
-                        link_capacity = connection.max_capacity
-
-                        if self.reservation_table.is_available(
-                                self.turns_count,
-                                key_conn,
-                                link_capacity,
-                            ): 
-                            self.reservation_table.reserve(
-                                self.turns_count, zone_name, drone
-                            )
-                            self.reservation_table.reserve(
-                                self.turns_count, key_conn, drone
-                            )
-                            if is_restricted and drone.transit_turn == -1:
-                                self.reservation_table.reserve(
-                                    self.turns_count + 1, zone_name, drone
-                                )
-                                drone.transit_to = zone
-                                drone.transit_turn = 1
-                            else:
-                                drone.current_zone = zone_name
-                                drone.transit_to = None
-                                drone.transit_turn = -1
-                            output.append(f"{drone.id}-{drone.current_zone}")
-
-
-
-
-"""

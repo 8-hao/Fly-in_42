@@ -38,4 +38,3 @@ Route a fleet of drones from a designated start zone to an end zone in the **min
 - **Python 3.10+**: Core implementation
 - **Pygame**: Real-time visualization and animation
 - **Algorithms**: Dijkstra's algorithm, Yen's k-shortest paths, greedy assignment
-- **Type Safety**: Full type hints and mypy validation

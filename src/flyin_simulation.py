@@ -3,13 +3,11 @@ from models.graph import Graph
 from models.drone import Drone
 from visualization import Visualizer
 from scheduler import Scheduler
-from models.reservationTable import ReservationTable
 
 
 class FlyinSimulation:
     def __init__(self, file_path):
         self.file_path = file_path
-
 
     def run(self):
         drones = []
@@ -29,6 +27,13 @@ class FlyinSimulation:
             )
         scheduler = Scheduler(drones, graph)
         turns = scheduler.run()
+        # for key,value in turns.items():
+        #     print(f"{key}:", end='')
+        #     for k,val in value.items():
+        #         print(f"-{k}:",end='')
+        #         for d in val:
+        #             print(f"{d}",end=' ')
+        #   print("")
         print(turns)
         visualizer = Visualizer(graph, drones, turns)
         visualizer.run()

@@ -19,7 +19,8 @@ class Graph:
     def graph_initializer(self):
         self.zones = {zone.name: zone for zone in self.parsedMap.zones}
         self.connections = {
-            connection.edge: connection for connection in self.parsedMap.connections
+            connection.edge: connection
+            for connection in self.parsedMap.connections
         }
         self.neighbors = {zone.name: [] for zone in self.parsedMap.zones}
 
@@ -109,7 +110,7 @@ class Graph:
                 connections[path[i]].remove(path[i + 1])
                 connections[path[i + 1]].remove(path[i])
                 c, result = self.dijkstras(connections)
-                if len(result) != 0 and result != None:
+                if len(result) != 0 and result is not None:
                     if c not in paths.keys():
                         paths[c] = []
                     if result not in paths[c]:
