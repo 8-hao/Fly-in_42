@@ -38,11 +38,15 @@ class Visualizer:
         self.zone_radius = 0
         self.turn_counter = 0
         self.starts = [Star((200, 200, 220)) for _ in range(250)]
+        self.text_font = None
+        self.number_font = None
 
     def run(self):
         self.layout_initializer()
         pygame.init()
         self.screen = pygame.display.set_mode((Values.SCREENX, Values.SCREENY))
+        self.text_font = pygame.font.Font(None, 30)
+        self.number_font = pygame.font.Font(None, 40)
         running = True
         while running:
             self.events_handler()
@@ -134,6 +138,7 @@ class Visualizer:
         self.sky_draw()
         self.draw_zones_connections()
         self.drones_draw()
+        self.draw_hud()
         pygame.display.update()
 
     def draw_zones_connections(self):
@@ -207,3 +212,18 @@ class Visualizer:
             s.x = (s.x + s.dx)
             s.y = (s.y + s.dy)
             pygame.draw.circle(self.screen, s.color, (s.x, s.y), s.size)
+    
+    def draw_hud(self):
+        obj = pygame.Rect(0,0, 180,100)
+        pygame.draw.rect(self.screen, (0, 0, 0), obj,0,1)
+        pygame.draw.rect(self.screen, (15, 20, 40), obj,3,1)
+
+        text_surface = self.text_font.render("Turns: ", True, (100, 130, 180))
+        number_surface = self.number_font.render(str(self.turn_counter), True, (100, 130, 180))
+
+        text_rect = text_surface.get_rect(center=(180/2, 100/3))
+        number_rect = number_surface.get_rect(center=(180/2, 100/2 + 100*0.1))
+
+        self.screen.blit(text_surface, text_rect)
+        self.screen.blit(number_surface, number_rect)
+

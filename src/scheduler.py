@@ -28,7 +28,6 @@ class Scheduler:
                         self.graph.connections[connection].max_capacity, bottleneck
                     )
                     j += 1
-                print(path)
                 p = Path(i, path, cost, bottleneck)
                 processed_path.append(p)
                 i += 1
