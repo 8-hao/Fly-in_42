@@ -1,22 +1,28 @@
+# graph.py
 from models.parsed_map import ParsedMap
+from models.zone import Zone
 from collections import deque
+from typing import Dict, List, Tuple, Optional, Any
 import heapq
 import copy
 from exceptions import ConnectionError
 
 
 class Graph:
+    """Represents the drone routing graph."""
 
-    def __init__(self, parsedMap: ParsedMap):
-        self.start_zone = None
-        self.zones = {}
-        self.connections = {}
-        self.neighbors = {}
-        self.end_zone = None
-        self.turns = 0
-        self.parsedMap = parsedMap
+    def __init__(self, parsedMap: ParsedMap) -> None:
+        """Initialize a Graph instance."""
+        self.start_zone: Optional[Zone] = None
+        self.zones: Dict[str, Zone] = {}
+        self.connections: Dict[Tuple[str, str], Any] = {}
+        self.neighbors: Dict[str, List[str]] = {}
+        self.end_zone: Optional[Zone] = None
+        self.turns: int = 0
+        self.parsedMap: ParsedMap = parsedMap
 
-    def graph_initializer(self):
+    def graph_initializer(self) -> None:
+        """Initialize the graph from the parsed map."""
         self.zones = {zone.name: zone for zone in self.parsedMap.zones}
         self.connections = {
             connection.edge: connection
@@ -34,11 +40,16 @@ class Graph:
             if zone.hub_type == "end_hub":
                 self.end_zone = zone
 
-    def bfs_algo(self):
-        myqueue = deque()
-        visited = set()
-        path = []
-        tree = {}
+    def bfs_algo(self) -> List[str]:
+        """Find a path using BFS algorithm."""
+
+        assert self.start_zone is not None
+        assert self.end_zone is not None
+
+        myqueue: deque[Zone] = deque()
+        visited: set[Zone] = set()
+        path: List[str] = []
+        tree: Dict[str, str] = {}
 
         myqueue.append(self.start_zone)
         visited.add(self.start_zone)
@@ -60,13 +71,21 @@ class Graph:
             raise ConnectionError()
         return path
 
-    def dijkstras(self, neighbors):
-        distance = {zone: float("inf") for zone in self.zones.keys()}
-        distance[self.start_zone.name] = 0
+    def dijkstras(
+        self,
+        neighbors: Dict[str, List[str]]
+    ) -> Tuple[int, List[str]]:
+        """Find shortest path using Dijkstra's algorithm."""
+        assert self.start_zone is not None
+        assert self.end_zone is not None
+        distance: Dict[str, float] = {
+            zone: float("inf") for zone in self.zones.keys()
+        }
+        distance[self.start_zone.name] = 0 
 
-        track = {}
-        heap = []
-        path = []
+        track: Dict[str, str] = {}
+        heap: List[Tuple[float, str]] = []
+        path: List[str] = []
 
         heapq.heappush(heap, (0, self.start_zone.name))
         while heap:
@@ -81,7 +100,7 @@ class Graph:
                     path.append(q)
                     q = track[q]
                 path.append(q)
-                return (cost, path[::-1])
+                return (int(cost), path[::-1])
 
             for neighbor in neighbors[name]:
                 current_zone = self.zones[neighbor]
@@ -92,12 +111,17 @@ class Graph:
                     track[neighbor] = name
         return (0, path)
 
-    def yen_algorithm(self):
+    def yen_algorithm(self) -> Dict[int, List[List[str]]]:
+        """Find k shortest paths using Yen's algorithm."""
+
+        assert self.start_zone is not None
+        assert self.end_zone is not None
+
         original_neighbors = copy.deepcopy(self.neighbors)
         cost, A = self.dijkstras(original_neighbors)
 
-        B = []
-        paths = {}
+        B: List[Tuple[int, List[str]]] = []
+        paths: Dict[int, List[List[str]]] = {}
 
         paths[cost] = []
         paths[cost].append(A)

@@ -135,11 +135,13 @@ class Map_parser:
             y = int(y)
         except ValueError:
             raise InvalidValueError(
-                self.lines_counter, f"Y value must be a valid integer, found '{y}'"
+                self.lines_counter,
+                f"Y value must be a valid integer, found '{y}'"
             )
         if [x, y] in self.coordinates:
             raise DuplicateValueError(
-                self.lines_counter, f"Coordinates X={x}, Y={y} are already in use"
+                self.lines_counter,
+                f"Coordinates X={x}, Y={y} are already in use"
             )
         hub = {
             "name": name,
@@ -161,7 +163,9 @@ class Map_parser:
         meta_data_keywords = ["zone", "color", "max_drones"]
         if optional_data != "":
             optional_data = [
-                d for data in optional_data.split() for d in data.split("=") if d != ""
+                d
+                for data in optional_data.split()
+                for d in data.split("=") if d != ""
             ]
             if len(optional_data) % 2 != 0 or len(optional_data) > 6:
                 raise InvalidFormatError(
@@ -256,12 +260,15 @@ class Map_parser:
             optional_data = data[1].strip().replace("]", "")
         if optional_data != "":
             optional_data = [
-                d for data in optional_data.split() for d in data.split("=") if d != ""
+                d
+                for data in optional_data.split()
+                for d in data.split("=") if d != ""
             ]
             if len(optional_data) != 2:
                 raise InvalidFormatError(
                     self.lines_counter,
-                    "metadata should be at this format" "[max_link_capacity=<number>]",
+                    "metadata should be at this format"
+                    "[max_link_capacity=<number>]",
                 )
             if optional_data[0].lower() != "max_link_capacity":
                 raise KeywordError(

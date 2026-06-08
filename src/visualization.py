@@ -9,11 +9,11 @@ class Values(IntEnum):
     SCREENX = 1880
     SCREENY = 1400
     RADUIS = 25
-    SPEED = 1
+    SPEED = 2
 
 
 class Star:
-    def __init__(self):
+    def __init__(self, color):
         self.x = randint(0, Values.SCREENX)
         self.y = randint(0, Values.SCREENY)
         self.size = uniform(1, 2)
@@ -37,7 +37,7 @@ class Visualizer:
         self.turns = turns
         self.screen = None
         self.offset_x = 0
-        self.offset_y = 0
+        self.offset_y = 0 
         self.connection_length = 0
         self.zone_radius = 0
         self.turn_c = 0
@@ -63,6 +63,8 @@ class Visualizer:
         return f"{max(zone1, zone2)}-{min(zone1, zone2)}"
 
     def update_screen(self):
+        if self.turn_c == len(self.turns):
+            return
         counter = 0
         for drone in self.drones:
             for zone_name, drones_list in self.turns[self.turn_c].items():
@@ -73,19 +75,19 @@ class Visualizer:
                         _, zone2_name = zone_name.split("-")
                         zone2 = self.graph.zones[zone2_name]
                         if zone2.zone_type == "restricted":
-                            drone.next_zone = zone_name
+                            drone.next_zone = zone_name  # stop at midpoint
                         else:
                             drone.next_zone = zone2_name
             if drone.current_zone == drone.next_zone:
                 counter += 1
 
         if counter != len(self.drones):
-            for d in self.drones:
+            for drone in self.drones:
                 for zone_name, drones_list in self.turns[self.turn_c].items():
-                    if d in drones_list:
+                    if drone in drones_list:
                         if "-" not in zone_name:
                             zone_obj = self.graph.zones[zone_name]
-                            zone_x, zone_y = self.coordinates_converter(
+                            zx, zy = self.coordinates_converter(
                                 (zone_obj.x, zone_obj.y)
                             )
 
@@ -98,21 +100,22 @@ class Visualizer:
                             x1, y1 = zone1.x, zone1.y
                             x2, y2 = zone2.x, zone2.y
 
-                            zone_x, zone_y = self.coordinates_converter(
+                            zx, zy = self.coordinates_converter(
                                 ((x2 + x1) / 2, (y2 + y1) / 2)
                             )
-                        if d.current_x != zone_x or d.current_y != zone_y:
-                            self.mouve_to_next_zone(drone, zone_x, zone_y)
-                        if d.current_x == zone_x and drone.current_y == zone_y:
+                        if drone.current_x != zx or drone.current_y != zy:
+                            self.mouve_to_next_zone(drone, zx, zy)
+                        if drone.current_x == zx and drone.current_y == zy:
                             if "-" in zone_name:
                                 _, zone2_name = zone_name.split("-")
                                 zone2 = self.graph.zones[zone2_name]
                                 if zone2.zone_type == "restricted":
-                                    d.current_zone = zone_name
+                                    # stop here, this IS the destination
+                                    drone.current_zone = zone_name
                                 else:
-                                    d.current_zone = zone2_name
+                                    drone.current_zone = zone2_name
                             else:
-                                d.current_zone = zone_name
+                                drone.current_zone = zone_name
         else:
             self.turn_c += 1
 
@@ -194,12 +197,14 @@ class Visualizer:
 
         while myqueue:
             zone_name = myqueue.popleft()
-            val1 = self.graph.zones[zone_name].x * self.connection_length
-            val2 = self.graph.zones[zone_name].y * self.connection_length
-
-            start_x = self.offset_x + val1
-            start_y = self.offset_y + val2
-
+            start_x = (
+                self.offset_x
+                + self.graph.zones[zone_name].x * self.connection_length
+            )
+            start_y = (
+                self.offset_y
+                + self.graph.zones[zone_name].y * self.connection_length
+            )
             visited.add(zone_name)
             for neighbor in self.graph.neighbors[zone_name]:
                 if neighbor not in visited:
@@ -223,18 +228,16 @@ class Visualizer:
     def drones_draw(self):
         for drone in self.drones:
             pygame.draw.circle(
-                self.screen,
-                drone.color, (drone.current_x, drone.current_y), 15
+                self.screen, drone.color,
+                (drone.current_x, drone.current_y), 15
             )
             tail_raduis = 1
             for tail in drone.drone_tail:
                 x, y = tail
                 if tail_raduis >= 10:
                     tail_raduis = 10
-                pygame.draw.circle(self.screen,
-                                   drone.color,
-                                   (x, y),
-                                   tail_raduis)
+                pygame.draw.circle(self.screen, drone.color,
+                                   (x, y), tail_raduis)
                 tail_raduis += 1
             if len(drone.drone_tail) == 30:
                 drone.drone_tail.pop(0)
@@ -268,7 +271,8 @@ class Visualizer:
         )
 
         text_rect = text_surface.get_rect(center=(180 / 2, 100 / 3))
-        number_rect = number_surface.get_rect(center=(180/2, 100/2+(100*0.1)))
+        number_rect = number_surface.get_rect(center=(180 / 2,
+                                                      100 / 2 + 100 * 0.1))
 
         self.screen.blit(text_surface, text_rect)
         self.screen.blit(number_surface, number_rect)
