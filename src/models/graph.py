@@ -1,6 +1,6 @@
 # graph.py
-from models.parsed_map import ParsedMap
-from models.zone import Zone
+from .parsed_map import ParsedMap
+from .zone import Zone
 from collections import deque
 from typing import Dict, List, Tuple, Optional, Any
 import heapq
@@ -79,10 +79,8 @@ class Graph:
         assert self.start_zone is not None
         assert self.end_zone is not None
         distance: Dict[str, float] = {
-            zone: float("inf") for zone in self.zones.keys()
-        }
-        distance[self.start_zone.name] = 0 
-
+            zone: float("inf") for zone in self.zones.keys()}
+        distance[self.start_zone.name] = 0
         track: Dict[str, str] = {}
         heap: List[Tuple[float, str]] = []
         path: List[str] = []
@@ -95,7 +93,7 @@ class Graph:
 
             if name == self.end_zone.name:
                 q = name
-                self.turns = cost
+                self.turns = int(cost)
                 while q != self.start_zone.name:
                     path.append(q)
                     q = track[q]

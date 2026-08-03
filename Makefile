@@ -1,9 +1,12 @@
 PYTHON = python3
-MAIN = src/main.py
-FILE = maps/easy/text.txt
+MAIN = src/__main__.py
+FILE = maps/easy/01_linear_path.txt 
 
 run:
-	@$(PYTHON) $(MAIN) $(FILE)
+	uv run $(PYTHON) $(MAIN) $(FILE)
+
+debug:
+	uv run $(PYTHON) -m pdb $(MAIN) $(FILE)
 
 clean:
 	rm -rf  src/__pycache__
@@ -16,5 +19,4 @@ lint:
 	mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 install:
-	pip install pygame
-	pip install mypy
+	uv sync

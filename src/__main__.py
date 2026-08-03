@@ -2,6 +2,7 @@ import sys
 from exceptions import ArgumentsError
 from flyin_simulation import FlyinSimulation
 
+
 if __name__ == "__main__":
     try:
         if len(sys.argv) < 2:

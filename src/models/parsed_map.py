@@ -1,6 +1,6 @@
 from typing import List
-from models.zone import Zone
-from models.connection import Connection
+from .zone import Zone
+from .connection import Connection
 
 
 class ParsedMap:
@@ -15,6 +15,6 @@ class ParsedMap:
         """Add a zone to the parsed map."""
         self.zones.append(zone)
 
-    def add_connection(self, connection: Connection):
+    def add_connection(self, connection: Connection) -> None:
         """Add a connection to the parsed map."""
         self.connections.append(connection)

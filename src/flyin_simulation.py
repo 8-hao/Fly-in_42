@@ -3,19 +3,21 @@ from models.graph import Graph
 from models.drone import Drone
 from visualization import Visualizer
 from scheduler import Scheduler
+from typing import Dict, List
 
 
 class FlyinSimulation:
-    def __init__(self, file_path):
+    def __init__(self, file_path: str) -> None:
         self.file_path = file_path
 
-    def run(self):
+    def run(self) -> None:
+        pass
         drones = []
         parser = Map_parser(self.file_path)
         parsed_map = parser.parse_map()
-
         graph = Graph(parsed_map)
         graph.graph_initializer()
+        assert graph.start_zone is not None
         for i in range(0, parsed_map.nb_drones):
             drones.append(
                 Drone(
@@ -25,15 +27,16 @@ class FlyinSimulation:
                     graph.start_zone.y,
                 )
             )
+        Scheduler(drones, graph)
         scheduler = Scheduler(drones, graph)
         turns = scheduler.run()
-        # for key,value in turns.items():
-        #     print(f"{key}:", end='')
-        #     for k,val in value.items():
-        #         print(f"-{k}:",end='')
-        #         for d in val:
-        #             print(f"{d}",end=' ')
-        #   print("")
-        print(turns)
+        self.output_turns(turns)
         visualizer = Visualizer(graph, drones, turns)
         visualizer.run()
+
+    def output_turns(self, turns: Dict[int, Dict[str, List[Drone]]]) -> None:
+        for _, planning in turns.items():
+            for zone_name, drones in planning.items():
+                for drone in drones:
+                    print(f"{drone.id}-{zone_name}", end=" ", flush=True)
+            print("")

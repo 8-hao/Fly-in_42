@@ -3,50 +3,65 @@ import pygame
 from collections import deque
 from math import sqrt
 from random import randint, choice, uniform
+from typing import Dict, List, Tuple
+from models.graph import Graph
+from models.drone import Drone
 
 
 class Values(IntEnum):
     SCREENX = 1880
     SCREENY = 1400
     RADUIS = 25
-    SPEED = 2
+    SPEED = 1
 
 
 class Star:
-    def __init__(self, color):
-        self.x = randint(0, Values.SCREENX)
-        self.y = randint(0, Values.SCREENY)
-        self.size = uniform(1, 2)
-        self.speed = uniform(0.01, 0.09)
-        self.color = choice(
+    """A single background star used for the animated sky."""
+
+    def __init__(self, color: Tuple[int, int, int]) -> None:
+        """Initialize a Star instance."""
+        self.x: float = randint(0, Values.SCREENX)
+        self.y: float = randint(0, Values.SCREENY)
+        self.size: float = uniform(1, 2)
+        self.speed: float = uniform(0.01, 0.09)
+        self.color: Tuple[int, int, int] = choice(
             [
                 (200, 200, 220),
                 (180, 180, 255),
                 (255, 240, 200),
             ]
         )
-        self.dx = uniform(-self.speed * 0.2, self.speed * 0.2)
-        self.dy = uniform(-self.speed * 0.25, self.speed * 0.25)
+        self.dx: float = uniform(-self.speed * 0.2, self.speed * 0.2)
+        self.dy: float = uniform(-self.speed * 0.25, self.speed * 0.25)
 
 
 class Visualizer:
+    """Renders the drone simulation using pygame."""
+    def __init__(
+        self,
+        graph: Graph,
+        drones: List[Drone],
+        turns: Dict[int, Dict[str, List[Drone]]],
+    ) -> None:
+        """Initialize a Visualizer instance."""
+        self.graph: Graph = graph
+        self.drones: List[Drone] = drones
+        self.turns: Dict[int, Dict[str, List[Drone]]] = turns
+        self.screen: pygame.surface.Surface
+        self.offset_x: float = 0
+        self.offset_y: float = 0
+        self.connection_length: float = 0
+        self.zone_radius: int = 0
+        self.turn_c: int = 0
+        self.starts: List[Star] = [
+            Star((200, 200, 220)) for _ in range(250)
+        ]
+        self.text_font: pygame.font.Font | None = None
+        self.number_font: pygame.font.Font | None = None
+        self.paused: bool = True
 
-    def __init__(self, graph, drones, turns):
-        self.graph = graph
-        self.drones = drones
-        self.turns = turns
-        self.screen = None
-        self.offset_x = 0
-        self.offset_y = 0 
-        self.connection_length = 0
-        self.zone_radius = 0
-        self.turn_c = 0
-        self.starts = [Star((200, 200, 220)) for _ in range(250)]
-        self.text_font = None
-        self.number_font = None
-        self.paused = True
-
-    def run(self):
+    def run(self) -> None:
+        """Run the pygame main loop for the visualization."""
         self.layout_initializer()
         pygame.init()
         self.screen = pygame.display.set_mode((Values.SCREENX, Values.SCREENY))
@@ -59,10 +74,12 @@ class Visualizer:
                 self.update_screen()
             self.render()
 
-    def connection_key(self, zone1, zone2):
+    def connection_key(self, zone1: str, zone2: str) -> str:
+        """Build a canonical key identifying a connection."""
         return f"{max(zone1, zone2)}-{min(zone1, zone2)}"
 
-    def update_screen(self):
+    def update_screen(self) -> None:
+        """Advance drone animation state by one simulation turn."""
         if self.turn_c == len(self.turns):
             return
         counter = 0
@@ -119,7 +136,11 @@ class Visualizer:
         else:
             self.turn_c += 1
 
-    def mouve_to_next_zone(self, drone, zone_x, zone_y):
+    def mouve_to_next_zone(
+        self, drone: Drone, zone_x: float, zone_y: float
+    ) -> None:
+        """Move a drone's animated position one animation step closer
+        to its target zone coordinates."""
         current_x = drone.current_x
         current_y = drone.current_y
 
@@ -135,7 +156,10 @@ class Visualizer:
             drone.current_x += (dx / distance) * Values.SPEED
             drone.current_y += (dy / distance) * Values.SPEED
 
-    def layout_initializer(self):
+    def layout_initializer(self) -> None:
+        """Compute the screen layout (scale/offset) and place drones
+        at the start zone."""
+        assert self.graph.start_zone is not None
         max_x = max(zone.x for zone in self.graph.zones.values())
         min_x = min(zone.x for zone in self.graph.zones.values())
 
@@ -163,7 +187,8 @@ class Visualizer:
             drone.next_zone = self.graph.start_zone.name
             drone.current_zone = self.graph.start_zone.name
 
-    def events_handler(self):
+    def events_handler(self) -> None:
+        """Handle pygame events (quit, pause/resume)."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
@@ -171,26 +196,36 @@ class Visualizer:
                 if event.key == pygame.K_SPACE:
                     self.paused = not self.paused
 
-    def render(self):
+    def render(self) -> None:
+        """Render a single animation frame."""
         self.sky_draw()
         self.draw_zones_connections()
         self.drones_draw()
         self.draw_hud()
         pygame.display.update()
 
-    def draw_zones_connections(self):
+    def draw_zones_connections(self) -> None:
+        """Draw all zones and their connections."""
         self.draw_connections()
         for _, zone in self.graph.zones.items():
             zone_x, zone_y = self.coordinates_converter((zone.x, zone.y))
             pygame.draw.circle(
                 self.screen, (30, 35, 50), (zone_x, zone_y), Values.RADUIS
             )
+            try:
+                pygame.Color(zone.color)
+            except ValueError:
+                color = "WHITE"
+                zone.color = color
             pygame.draw.circle(
                 self.screen, zone.color, (zone_x, zone_y), Values.RADUIS, 3
             )
 
-    def draw_connections(self):
-        myqueue = deque()
+    def draw_connections(self) -> None:
+        """Draw the edges of the zone graph."""
+        assert self.screen is not None
+        assert self.graph.start_zone is not None
+        myqueue: deque[str] = deque()
         visited = set()
 
         myqueue.append(self.graph.start_zone.name)
@@ -225,7 +260,9 @@ class Visualizer:
                         width=2,
                     )
 
-    def drones_draw(self):
+    def drones_draw(self) -> None:
+        """Draw every drone and its motion trail."""
+        assert self.screen is not None
         for drone in self.drones:
             pygame.draw.circle(
                 self.screen, drone.color,
@@ -243,14 +280,20 @@ class Visualizer:
                 drone.drone_tail.pop(0)
             drone.drone_tail.append((drone.current_x, drone.current_y))
 
-    def coordinates_converter(self, coordinates):
+    def coordinates_converter(
+        self, coordinates: Tuple[float, float]
+    ) -> Tuple[float, float]:
+        """Convert graph coordinates into screen coordinates."""
         x, y = coordinates
         x = self.offset_x + x * self.connection_length
         y = self.offset_y + y * self.connection_length
         return (x, y)
 
-    def sky_draw(self):
-        self.screen.fill((15, 17, 26))
+    def sky_draw(self) -> None:
+        """Draw the animated starry background."""
+        assert self.screen is not None
+        # self.screen.fill((15, 17, 26))
+        self.screen.fill((0, 0, 0))
         for s in self.starts:
             if s.x >= Values.SCREENX:
                 s.x = randint(0, Values.SCREENX - 1)
@@ -260,7 +303,11 @@ class Visualizer:
             s.y = s.y + s.dy
             pygame.draw.circle(self.screen, s.color, (s.x, s.y), s.size)
 
-    def draw_hud(self):
+    def draw_hud(self) -> None:
+        """Draw the heads-up display showing the current turn count."""
+        assert self.screen is not None
+        assert self.text_font is not None
+        assert self.number_font is not None
         obj = pygame.Rect(0, 0, 180, 100)
         pygame.draw.rect(self.screen, (0, 0, 0), obj, 0, 1)
         pygame.draw.rect(self.screen, (15, 20, 40), obj, 3, 1)
