@@ -1,11 +1,11 @@
 [project]
-name = "v2"
+name = "Fly_in_42"
 version = "0.1.0"
-description = "Add your description here"
+description = "Python project that aims to design a system that efficiently routes a fleet of drones from a centralbase (start) to a target location (end)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "flake8>=7.3.0",
     "mypy>=2.3.0",
-    "pygame>=2.6.1",
+    "pygame>=2.6.1"
 ]

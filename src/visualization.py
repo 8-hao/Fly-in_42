@@ -18,7 +18,7 @@ class Values(IntEnum):
 class Star:
     """A single background star used for the animated sky."""
 
-    def __init__(self, color: Tuple[int, int, int]) -> None:
+    def __init__(self) -> None:
         """Initialize a Star instance."""
         self.x: float = randint(0, Values.SCREENX)
         self.y: float = randint(0, Values.SCREENY)
@@ -54,7 +54,7 @@ class Visualizer:
         self.zone_radius: int = 0
         self.turn_c: int = 0
         self.starts: List[Star] = [
-            Star((200, 200, 220)) for _ in range(250)
+            Star() for _ in range(250)
         ]
         self.text_font: pygame.font.Font | None = None
         self.number_font: pygame.font.Font | None = None

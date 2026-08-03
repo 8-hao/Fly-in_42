@@ -2,3 +2,5 @@ maps/
 src/__pycache__/
 models/__pycache__/
 myenv/
+.venv/
+leet.py
