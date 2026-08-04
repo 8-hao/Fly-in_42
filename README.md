@@ -41,9 +41,61 @@ To Clean:
     make clean
 ```
 
-## Description of the Algorithms (Dijkstra's and Yen's):
+## Algorithm Choices and Implementation Strategy:
 
+### Pathfinding: Yen's K-Shortest Paths Algorithm
+Rather than relying on a single shortest path (Dijkstra), i implemented **Yen's algorithm** to generate multiple candidate paths ranked by cost. This approach provides flexibility when distributing drones across the network.
 
+**Why Yen's Algorithm?**
+- Generates K diverse paths without recomputing the entire graph each time
+- Avoids bottleneck congestion by providing alternatives
+- Scales reasonably well for the map sizes we handle
+
+**Implementation Details:**
+- We run Dijkstra's algorithm iteratively, penalizing edges in previously found paths to encourage diversity
+- Paths are stored in a dictionary keyed by cost, allowing us to quickly access cheaper alternatives
+
+### Path Assignment: Greedy Bottleneck-Aware Strategy
+Once paths are available, we assign drones using a **greedy algorithm with bottleneck analysis**. This is the core optimization strategy.
+
+**Bottleneck Analysis:**
+Each path has a bottleneck—the narrowest constraint (zone or connection) that limits throughput. We calculate:
+`bottleneck = min(all zone capacities, all connection capacities on the path)` This single number tells us: **"How many drones can move through this path simultaneously?"**
+
+**Greedy Assignment:**
+
+For each drone, we calculate an estimated finish time for every available path: `estimated_time = path_cost + (drones_already_on_path × (1 / bottleneck))`.
+We assign the drone to the path with the **minimum estimated time**. This naturally balances the network:
+- Paths with high bottleneck capacity absorb more drones
+- Paths with low bottleneck capacity receive fewer drones
+- No path gets overloaded unnecessarily
+
+**Why This Works:**
+- The penalty term `(1 / bottleneck)` scales inversely with capacity
+- Narrow bottlenecks (1 or 2) create large penalties, deterring drone assignment
+- Wide paths (5+) have small penalties, naturally attracting drones
+- Greedy selection ensures drones spread efficiently without complex optimization
+
+### Simulation Engine: Turn-Based Discrete Movement
+The simulation runs in discrete turns with strict capacity enforcement.
+
+**Movement Logic:**
+
+1. For each drone, check if the next zone is available
+2. If available, reserve the zone and move the drone
+3. If unavailable, the drone waits (implicit queueing)
+4. Drones moving out free capacity in the same turn
+5. Advance to next turn when all active drones have moved
+
+**Special Handling: Restricted Zones**
+
+Restricted zones require 2 turns to traverse. When a drone moves to a restricted zone:
+- Reserve both turn N (entry) and turn N+1 (exit)
+- Drone must complete the move; cannot wait on the connection
+- This prevents drones from blocking connections indefinitely
+
+### Zone Visualization with Property Indicators
+Zones are drawn as colored circles
 
 ## Resources:
 - [Dijkstra's Algorithm – Explained with a Pseudocode Example](https://wwwfreecodecamp.org/news/dijkstras-algorithm-explained-with-a-pseudocode-example/)
