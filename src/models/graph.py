@@ -102,8 +102,13 @@ class Graph:
 
             for neighbor in neighbors[name]:
                 current_zone = self.zones[neighbor]
-                if distance[neighbor] > cost + current_zone.cost:
-                    c = cost + current_zone.cost
+                base_cost: float = current_zone.cost
+
+                if current_zone.zone_type == "priority":
+                    base_cost -= 0.1
+
+                if distance[neighbor] > cost + base_cost:
+                    c = cost + base_cost
                     heapq.heappush(heap, (c, neighbor))
                     distance[neighbor] = c
                     track[neighbor] = name

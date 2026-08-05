@@ -1,4 +1,3 @@
-from models.zone import Zone
 from parser import Map_parser
 from models.graph import Graph
 from models.drone import Drone
