@@ -11,12 +11,14 @@ class FlyinSimulation:
         self.file_path = file_path
 
     def run(self) -> None:
-        pass
         drones = []
         parser = Map_parser(self.file_path)
         parsed_map = parser.parse_map()
         graph = Graph(parsed_map)
         graph.graph_initializer()
+        result = graph.is_disconnected()
+        if float("inf") in result.values():
+            raise ValueError("This graph is diconnected")
         assert graph.start_zone is not None
         for i in range(0, parsed_map.nb_drones):
             drones.append(

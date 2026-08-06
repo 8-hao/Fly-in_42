@@ -71,6 +71,30 @@ class Graph:
             raise ConnectionError()
         return path
 
+    def is_disconnected(self) -> Dict[str, float]:
+        """Check if the graph is connected or not"""
+        assert self.start_zone is not None
+        assert self.end_zone is not None
+        distance: Dict[str, float] = {
+                    zone: float("inf") for zone in self.zones.keys()}
+        distance[self.start_zone.name] = 0
+        heap: List[Tuple[float, str]] = []
+        heapq.heappush(heap, (0, self.start_zone.name))
+        while heap:
+            cost, name = heapq.heappop(heap)
+            if distance[name] < cost:
+                continue
+            if name == self.end_zone.name:
+                return distance
+
+            for neighbor in self.neighbors[name]:
+                current_zone = self.zones[neighbor]
+                if distance[neighbor] > cost + current_zone.cost:
+                    c = cost + current_zone.cost
+                    heapq.heappush(heap, (c, neighbor))
+                    distance[neighbor] = c
+        return distance
+
     def dijkstras(
         self,
         neighbors: Dict[str, List[str]]

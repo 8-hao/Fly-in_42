@@ -94,8 +94,15 @@ Restricted zones require 2 turns to traverse. When a drone moves to a restricted
 - Drone must complete the move; cannot wait on the connection
 - This prevents drones from blocking connections indefinitely
 
-### Zone Visualization with Property Indicators
-Zones are drawn as colored circles
+## Visual Representation Features
+
+The visualization uses **pygame** to display real-time drone movement and network topology. Zones are rendered as colored circles with labels, and connections are drawn as white lines. Drones animate smoothly between zones using vector-based interpolation, moving diagonally when needed. The visualization displays:
+
+- **Turn counter**: Real-time simulation metrics in the top-left
+
+- **Smooth drone animation**: Drones move at constant velocity toward their target zones
+
+This real-time feedback helps validate that the scheduler respects capacity constraints and that drones follow intelligent paths through the network.
 
 ## Resources:
 - [Dijkstra's Algorithm – Explained with a Pseudocode Example](https://wwwfreecodecamp.org/news/dijkstras-algorithm-explained-with-a-pseudocode-example/)

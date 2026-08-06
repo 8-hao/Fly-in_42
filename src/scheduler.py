@@ -61,7 +61,6 @@ class Scheduler:
         end_zone = self.graph.end_zone.name
         while self.drones_not_reached_end is False:
 
-            # state 1: all transit drones should land to their destination
             for drone in self.drones:
                 if self.turns_count == drone.transit_turn:
                     assert drone.transit_to is not None
@@ -72,7 +71,6 @@ class Scheduler:
                 else:
                     drone.just_landed = False
 
-            # state 2: In transit or move to next destination
             for drone in self.drones:
                 if drone.just_landed:
                     continue

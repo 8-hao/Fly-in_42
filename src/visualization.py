@@ -92,7 +92,7 @@ class Visualizer:
                         _, zone2_name = zone_name.split("-")
                         zone2 = self.graph.zones[zone2_name]
                         if zone2.zone_type == "restricted":
-                            drone.next_zone = zone_name  # stop at midpoint
+                            drone.next_zone = zone_name
                         else:
                             drone.next_zone = zone2_name
             if drone.current_zone == drone.next_zone:
@@ -169,7 +169,11 @@ class Visualizer:
         w = max_x - min_x
         h = max_y - min_y
 
-        padding = 150
+        num_zones = len(self.graph.zones)
+        if num_zones <= 5:
+            padding = 600
+        else:
+            padding = 100
         scale_x = (Values.SCREENX - 2 * padding) / w if w > 0 else 200
         scale_y = (Values.SCREENY - 2 * padding) / h if h > 0 else 200
         self.connection_length = min(scale_x, scale_y)
@@ -292,7 +296,6 @@ class Visualizer:
     def sky_draw(self) -> None:
         """Draw the animated starry background."""
         assert self.screen is not None
-        # self.screen.fill((15, 17, 26))
         self.screen.fill((0, 0, 0))
         for s in self.starts:
             if s.x >= Values.SCREENX:
